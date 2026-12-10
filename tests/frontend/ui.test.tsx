@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import axe from 'axe-core';
@@ -132,6 +132,20 @@ describe('Estados do resultado', () => {
     );
     expect(screen.getByText('Este número consta entre os contatos oficiais publicados pela instituição na fonte consultada.')).toBeInTheDocument();
     expect(screen.getByText('10/12/2026')).toBeInTheDocument();
+    expect(screen.getByText(/não garante a autenticidade de quem entrou em contato/)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('resultado enxuto: detalhes recolhidos e links de "Como proceder?"', async () => {
+    const { container } = wrap(<LookupResultView result={base} />);
+    const details = container.querySelector('details');
+    expect(details).not.toBeNull();
+    expect(details).not.toHaveAttribute('open');
+    expect(screen.getByText('Ver detalhes da consulta')).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Como proceder?' });
+    expect(within(nav).getByRole('link', { name: /Recebi uma ligação suspeita/ })).toHaveAttribute('href', '/protecao#emergencia');
+    expect(within(nav).getByRole('link', { name: /Denunciar este número/ })).toHaveAttribute('href', '/denunciar?numero=40040001');
+    expect(within(nav).getByRole('link', { name: /Ajuda VerificaContato/ })).toHaveAttribute('href', '/ajuda');
     expect(screen.getByText(/não garante a autenticidade de quem entrou em contato/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });

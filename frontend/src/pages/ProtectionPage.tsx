@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { EmergencySteps, PageTitle } from '../components/ui';
 
 const TOPICS = [
@@ -68,6 +69,19 @@ const TOPICS = [
 ];
 
 export function ProtectionPage() {
+  // Links como /protecao#emergencia (vindos do resultado da consulta) abrem direto na seção certa.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (el) {
+      el.scrollIntoView({ block: 'start' });
+      const h = el.matches('h1,h2,h3') ? el : el.querySelector<HTMLElement>('h2,h3');
+      h?.setAttribute('tabindex', '-1');
+      h?.focus({ preventScroll: true });
+    }
+  }, [hash]);
+
   return (
     <div className="container-page space-y-8">
       <PageTitle title="Como se proteger de golpes">Como se proteger de golpes</PageTitle>
@@ -77,7 +91,7 @@ export function ProtectionPage() {
       </p>
 
       <section aria-labelledby="emergencia" className="card space-y-4 border-4 border-risk-400 bg-risk-50">
-        <h2 id="emergencia" className="text-2xl font-bold text-risk-300">
+        <h2 id="emergencia" className="scroll-mt-28 outline-none text-2xl font-bold text-risk-300">
           Recebi uma ligação suspeita. O que devo fazer?
         </h2>
         <EmergencySteps />
@@ -99,7 +113,7 @@ export function ProtectionPage() {
       </nav>
 
       {TOPICS.map((t) => (
-        <section key={t.id} id={t.id} aria-labelledby={`${t.id}-t`} className="card scroll-mt-6 space-y-3">
+        <section key={t.id} id={t.id} aria-labelledby={`${t.id}-t`} className="card scroll-mt-28 space-y-3">
           <h2 id={`${t.id}-t`} className="text-xl font-bold text-fg">
             {t.title}
           </h2>
