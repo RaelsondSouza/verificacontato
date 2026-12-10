@@ -3,6 +3,10 @@ import { Sparkles } from 'lucide-react';
 import { ErrorSummary, PageTitle, Spinner } from '../../components/ui';
 import { api, ApiError, dateLabel, dateTimeLabel } from '../../lib/api';
 import type { Me, Meta } from './AdminApp';
+import { CONTACT_CHANNELS } from '../../../../shared/constants';
+
+/** Nome legível do canal (ex.: "ligacao" → "Ligação"). */
+const channelLabel = (c: string) => (CONTACT_CHANNELS as Record<string, string>)[c] ?? c;
 
 const smallInput = 'block w-full min-h-11 rounded-lg border-2 border-line-strong bg-surface px-3 py-2 text-base';
 const smallBtn = 'inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 font-bold disabled:opacity-60';
@@ -113,7 +117,7 @@ export function ReportsSection({ meta }: { meta: Meta }) {
                   <td className="p-2">{r.id}</td>
                   <td className="p-2 whitespace-nowrap">{r.telefone} <span className="text-fg-subtle">({r.totalNumero})</span></td>
                   <td className="p-2">{meta.categorias[r.categoria]}</td>
-                  <td className="p-2">{r.canal}</td>
+                  <td className="p-2">{channelLabel(r.canal)}</td>
                   <td className="p-2 whitespace-nowrap">{dateTimeLabel(r.criadoEm)}</td>
                   <td className="p-2">{meta.statusModeracao[r.status]}{r.oculto && ' (oculta)'}</td>
                   <td className="p-2">{r.pontuacaoSpam > 0 ? `Possível spam (${r.pontuacaoSpam})` : '—'}</td>
@@ -187,7 +191,7 @@ function ReportDetail({ id, meta, onBack }: { id: number; meta: Meta; onBack: ()
       <dl className="card grid gap-x-4 gap-y-1 p-4 sm:grid-cols-[auto_1fr]">
         <dt className="font-bold">Número</dt><dd>{r.telefone} — {r.totalNumero} relato(s) no total</dd>
         <dt className="font-bold">Categoria</dt><dd>{meta.categorias[r.categoria]}</dd>
-        <dt className="font-bold">Canal</dt><dd>{r.canal}</dd>
+        <dt className="font-bold">Canal</dt><dd>{channelLabel(r.canal)}</dd>
         <dt className="font-bold">Data aproximada</dt><dd>{r.dataAproximada ? dateLabel(r.dataAproximada) : 'não informada'}</dd>
         <dt className="font-bold">Recebida em</dt><dd>{dateTimeLabel(r.criadoEm)}</dd>
         <dt className="font-bold">Status</dt><dd>{meta.statusModeracao[r.status]}{r.oculto && ' (oculta do público)'}</dd>
@@ -257,7 +261,7 @@ function ReportDetail({ id, meta, onBack }: { id: number; meta: Meta; onBack: ()
         {r.outrosRelatosDoNumero.length === 0 ? <p>Nenhum.</p> : (
           <ul className="space-y-1">
             {r.outrosRelatosDoNumero.map((o: any) => (
-              <li key={o.id}>#{o.id} — {meta.categorias[o.category]} — {o.contact_channel} — {meta.statusModeracao[o.moderation_status]} — {dateTimeLabel(o.created_at)}</li>
+              <li key={o.id}>#{o.id} — {meta.categorias[o.category]} — {channelLabel(o.contact_channel)} — {meta.statusModeracao[o.moderation_status]} — {dateTimeLabel(o.created_at)}</li>
             ))}
           </ul>
         )}
