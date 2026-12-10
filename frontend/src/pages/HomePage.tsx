@@ -67,88 +67,103 @@ export function HomePage() {
   }
 
   return (
-    <div className="container-page space-y-10">
-      <section className="space-y-5 pt-2">
-        <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-300">
-          <ShieldCheck aria-hidden="true" className="h-4 w-4" />
-          Gratuito · sem cadastro · não guardamos sua consulta
-        </p>
-        <PageTitle title="Consultar número" className="text-3xl tracking-tight sm:text-4xl">
-          Antes de confiar, <span className="text-brand-400">verifique.</span>
-        </PageTitle>
-        <p className="text-lg text-fg-muted">
-          Sua segurança começa com um número. Recebeu uma ligação ou mensagem de alguém dizendo ser do banco, de uma empresa
-          ou do governo? Digite o número abaixo e veja se ele está nas listas oficiais e se outras pessoas relataram golpes.
-        </p>
-      </section>
+    <div className="mx-auto w-full max-w-7xl space-y-12 px-4 sm:px-6 xl:px-8">
+      {/*
+        Computador (lg+): texto de apresentação e atalhos à esquerda, formulário à direita.
+        Celular/tablet: uma coluna, na ordem apresentação → formulário → atalhos.
+      */}
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20">
+        <section className="space-y-5 pt-2 lg:col-start-1 lg:row-start-1 lg:pt-8">
+          <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-300">
+            <ShieldCheck aria-hidden="true" className="h-4 w-4" />
+            Gratuito · sem cadastro · não guardamos sua consulta
+          </p>
+          <PageTitle title="Consultar número" className="text-3xl tracking-tight sm:text-4xl xl:text-5xl xl:leading-tight">
+            Antes de confiar, <span className="text-brand-400">verifique.</span>
+          </PageTitle>
+          <p className="text-lg text-fg-muted">
+            Sua segurança começa com um número. Recebeu uma ligação ou mensagem de alguém dizendo ser do banco, de uma
+            empresa ou do governo? Digite o número <span className="lg:hidden">abaixo</span>
+            <span className="hidden lg:inline">ao lado</span> e veja se ele está nas listas oficiais e se outras pessoas
+            relataram golpes.
+          </p>
+        </section>
 
-      <form onSubmit={onSubmit} noValidate className="card space-y-6 shadow-[0_0_60px_-20px_rgb(33_183_154/0.35)]" aria-labelledby="form-consulta">
-        <h2 id="form-consulta" className="text-xl font-bold text-fg">
-          Consultar um número
-        </h2>
-        <PhoneField
-          name="telefone"
-          label="Digite o número de telefone que entrou em contato com você."
-          hint="Com DDD. Exemplos: (11) 98765-4321, 0800 123 4567 ou 4004-0001."
-          value={phone}
-          onChange={setPhone}
-          error={errors.phone}
-        />
-        <PhoneField
-          name="confirmacao"
-          label="Digite novamente o mesmo número para confirmar."
-          hint="Isso evita erros de digitação."
-          value={confirm}
-          onChange={setConfirm}
-          error={errors.confirm}
-        />
-        <SelectField
-          label="De qual instituição a pessoa disse ser? (opcional)"
-          hint="Se não souber, pode deixar em branco."
-          value={institutionId}
-          onChange={setInstitutionId}
-          placeholder="Não sei / Não quero informar"
-          options={institutions.map((i) => ({ value: String(i.id), label: i.nome }))}
-        />
-        <ErrorSummary message={errors.form ?? null} />
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <button type="submit" className="btn-primary w-full text-lg sm:w-auto" disabled={loading}>
-            <Search aria-hidden="true" className="h-7 w-7" />
-            {loading ? 'Consultando…' : 'Verificar número'}
-          </button>
-          {(phone || confirm || result) && (
-            <button type="button" className="btn-ghost" onClick={clear}>
-              Limpar e consultar outro número
+        <form
+          onSubmit={onSubmit}
+          noValidate
+          className="card space-y-6 shadow-[0_0_60px_-20px_rgb(33_183_154/0.35)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+          aria-labelledby="form-consulta"
+        >
+          <h2 id="form-consulta" className="text-xl font-bold text-fg">
+            Consultar um número
+          </h2>
+          <PhoneField
+            name="telefone"
+            label="Digite o número de telefone que entrou em contato com você."
+            hint="Com DDD. Exemplos: (11) 98765-4321, 0800 123 4567 ou 4004-0001."
+            value={phone}
+            onChange={setPhone}
+            error={errors.phone}
+          />
+          <PhoneField
+            name="confirmacao"
+            label="Digite novamente o mesmo número para confirmar."
+            hint="Isso evita erros de digitação."
+            value={confirm}
+            onChange={setConfirm}
+            error={errors.confirm}
+          />
+          <SelectField
+            label="De qual instituição a pessoa disse ser? (opcional)"
+            hint="Se não souber, pode deixar em branco."
+            value={institutionId}
+            onChange={setInstitutionId}
+            placeholder="Não sei / Não quero informar"
+            options={institutions.map((i) => ({ value: String(i.id), label: i.nome }))}
+          />
+          <ErrorSummary message={errors.form ?? null} />
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <button type="submit" className="btn-primary w-full whitespace-nowrap text-lg sm:w-auto" disabled={loading}>
+              <Search aria-hidden="true" className="h-7 w-7" />
+              {loading ? 'Consultando…' : 'Verificar número'}
             </button>
-          )}
-        </div>
-        {loading && <Spinner label="Consultando as fontes oficiais e os relatos…" />}
-        <p className="text-base text-fg-muted">
-          Não guardamos os números que você consulta. Nunca pedimos CPF, senha ou dados bancários.
-        </p>
-      </form>
+            {(phone || confirm || result) && (
+              <button type="button" className="btn-ghost" onClick={clear}>
+                Limpar e consultar outro número
+              </button>
+            )}
+          </div>
+          {loading && <Spinner label="Consultando as fontes oficiais e os relatos…" />}
+          <p className="text-base text-fg-muted">
+            Não guardamos os números que você consulta. Nunca pedimos CPF, senha ou dados bancários.
+          </p>
+        </form>
 
-      <div aria-live="polite">{result && <LookupResultView ref={resultRef} result={result} />}</div>
+        <section aria-labelledby="acoes" className="grid gap-4 sm:grid-cols-2 lg:col-start-1 lg:row-start-2 lg:grid-cols-1 lg:self-start">
+          <h2 id="acoes" className="sr-only">
+            Outras ações
+          </h2>
+          <Link to="/denunciar" className="card flex items-start gap-4 no-underline hover:border-risk-400">
+            <Flag aria-hidden="true" className="h-10 w-10 shrink-0 text-risk-400" />
+            <span>
+              <span className="block text-xl font-bold text-risk-300">Denunciar número suspeito</span>
+              <span className="text-base text-fg-muted">Avise outras pessoas sobre um número que tentou aplicar um golpe.</span>
+            </span>
+          </Link>
+          <Link to="/ajuda" className="card flex items-start gap-4 no-underline hover:border-brand-500">
+            <MessageCircle aria-hidden="true" className="h-10 w-10 shrink-0 text-brand-400" />
+            <span>
+              <span className="block text-xl font-bold text-fg">Ajuda VerificaContato</span>
+              <span className="text-base text-fg-muted">Tire dúvidas sobre ligações e mensagens suspeitas, com linguagem simples.</span>
+            </span>
+          </Link>
+        </section>
+      </div>
 
-      <section aria-labelledby="acoes" className="grid gap-4 sm:grid-cols-2">
-        <h2 id="acoes" className="sr-only">
-          Outras ações
-        </h2>
-        <Link to="/denunciar" className="card flex items-start gap-4 no-underline hover:border-risk-400">
-          <Flag aria-hidden="true" className="h-10 w-10 shrink-0 text-risk-400" />
-          <span>
-            <span className="block text-xl font-bold text-risk-300">Denunciar número suspeito</span>
-            <span className="text-base text-fg-muted">Avise outras pessoas sobre um número que tentou aplicar um golpe.</span>
-          </span>
-        </Link>
-        <Link to="/ajuda" className="card flex items-start gap-4 no-underline hover:border-brand-500">
-          <MessageCircle aria-hidden="true" className="h-10 w-10 shrink-0 text-brand-400" />
-          <span>
-            <span className="block text-xl font-bold text-fg">Ajuda VerificaContato</span>
-            <span className="text-base text-fg-muted">Tire dúvidas sobre ligações e mensagens suspeitas, com linguagem simples.</span>
-          </span>
-        </Link>
-      </section>
+      <div aria-live="polite" className="mx-auto max-w-4xl">
+        {result && <LookupResultView ref={resultRef} result={result} />}
+      </div>
 
       <section aria-labelledby="dicas" className="space-y-4">
         <h2 id="dicas" className="text-2xl font-bold text-fg">
