@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.vercel/
+.pglite/
+coverage/
+*.log
+.DS_Store
