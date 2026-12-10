@@ -4,10 +4,10 @@ import { ErrorSummary, PageTitle, Spinner } from '../../components/ui';
 import { api, ApiError, dateLabel, dateTimeLabel } from '../../lib/api';
 import type { Me, Meta } from './AdminApp';
 
-const smallInput = 'block w-full min-h-11 rounded-lg border-2 border-slate-400 bg-white px-3 py-2 text-base';
+const smallInput = 'block w-full min-h-11 rounded-lg border-2 border-line-strong bg-surface px-3 py-2 text-base';
 const smallBtn = 'inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 font-bold disabled:opacity-60';
-const primary = `${smallBtn} bg-brand-700 text-white hover:bg-brand-800`;
-const secondary = `${smallBtn} border-2 border-brand-700 bg-white text-brand-800 hover:bg-brand-50`;
+const primary = `${smallBtn} bg-brand-500 text-ink hover:bg-brand-400`;
+const secondary = `${smallBtn} border-2 border-brand-500 bg-surface text-brand-300 hover:bg-brand-50`;
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -21,7 +21,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 function Feedback({ ok, error }: { ok?: string | null; error?: string | null }) {
   return (
     <>
-      {ok && <p role="status" className="rounded-lg border-2 border-ok-700 bg-ok-50 p-3 font-bold text-ok-800">{ok}</p>}
+      {ok && <p role="status" className="rounded-lg border-2 border-ok-500 bg-ok-50 p-3 font-bold text-ok-300">{ok}</p>}
       <ErrorSummary message={error ?? null} />
     </>
   );
@@ -66,7 +66,7 @@ export function ReportsSection({ meta }: { meta: Meta }) {
 
   return (
     <div className="space-y-4">
-      <PageTitle title="Denúncias" className="text-2xl sm:text-3xl">Denúncias</PageTitle>
+      <PageTitle title="Denúncias" className="text-xl sm:text-2xl">Denúncias</PageTitle>
       <form
         className="card grid gap-3 p-4 sm:grid-cols-4"
         onSubmit={(e) => {
@@ -98,10 +98,10 @@ export function ReportsSection({ meta }: { meta: Meta }) {
       ) : data.itens.length === 0 ? (
         <p className="card p-4">Nenhuma denúncia com esses filtros.</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border-2 border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-xl border-2 border-line bg-surface">
           <table className="w-full min-w-[720px] text-left">
             <caption className="sr-only">Lista de denúncias</caption>
-            <thead className="bg-slate-100">
+            <thead className="bg-surface-2">
               <tr>
                 <th className="p-2">#</th><th className="p-2">Número</th><th className="p-2">Categoria</th><th className="p-2">Canal</th>
                 <th className="p-2">Recebida</th><th className="p-2">Status</th><th className="p-2">Sinais</th><th className="p-2"><span className="sr-only">Ações</span></th>
@@ -109,9 +109,9 @@ export function ReportsSection({ meta }: { meta: Meta }) {
             </thead>
             <tbody>
               {data.itens.map((r) => (
-                <tr key={r.id} className="border-t border-slate-100">
+                <tr key={r.id} className="border-t border-line">
                   <td className="p-2">{r.id}</td>
-                  <td className="p-2 whitespace-nowrap">{r.telefone} <span className="text-slate-600">({r.totalNumero})</span></td>
+                  <td className="p-2 whitespace-nowrap">{r.telefone} <span className="text-slate-400">({r.totalNumero})</span></td>
                   <td className="p-2">{meta.categorias[r.categoria]}</td>
                   <td className="p-2">{r.canal}</td>
                   <td className="p-2 whitespace-nowrap">{dateTimeLabel(r.criadoEm)}</td>
@@ -183,7 +183,7 @@ function ReportDetail({ id, meta, onBack }: { id: number; meta: Meta; onBack: ()
   return (
     <div className="space-y-4">
       <button className={secondary} onClick={onBack}>← Voltar para a lista</button>
-      <PageTitle title={`Denúncia ${id}`} className="text-2xl sm:text-3xl">Denúncia #{id}</PageTitle>
+      <PageTitle title={`Denúncia ${id}`} className="text-xl sm:text-2xl">Denúncia #{id}</PageTitle>
       <dl className="card grid gap-x-4 gap-y-1 p-4 sm:grid-cols-[auto_1fr]">
         <dt className="font-bold">Número</dt><dd>{r.telefone} — {r.totalNumero} relato(s) no total</dd>
         <dt className="font-bold">Categoria</dt><dd>{meta.categorias[r.categoria]}</dd>
@@ -196,7 +196,7 @@ function ReportDetail({ id, meta, onBack }: { id: number; meta: Meta; onBack: ()
       </dl>
 
       <section className="card space-y-3 p-4">
-        <h2 className="text-xl font-bold">Análise com IA (sugestão)</h2>
+        <h2 className="text-lg font-bold">Análise com IA (sugestão)</h2>
         {ai ? (
           <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
             <dt className="font-bold">Categoria sugerida</dt><dd>{meta.categorias[ai.categoria_sugerida] ?? String(ai.categoria_sugerida)}</dd>
@@ -214,11 +214,11 @@ function ReportDetail({ id, meta, onBack }: { id: number; meta: Meta; onBack: ()
           <Sparkles aria-hidden="true" className="h-5 w-5" />
           {aiLoading ? 'Analisando…' : ai ? 'Analisar novamente com IA' : 'Analisar com IA'}
         </button>
-        {!meta.iaConfigurada && <p className="text-slate-700">IA não configurada.</p>}
+        {!meta.iaConfigurada && <p className="text-slate-300">IA não configurada.</p>}
       </section>
 
       <form onSubmit={moderate} className="card space-y-3 p-4">
-        <h2 className="text-xl font-bold">Decisão da moderação</h2>
+        <h2 className="text-lg font-bold">Decisão da moderação</h2>
         <Field label="Novo status">
           <select className={smallInput} value={status} onChange={(e) => setStatus(e.target.value)}>
             {Object.entries(meta.statusModeracao).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -239,11 +239,11 @@ function ReportDetail({ id, meta, onBack }: { id: number; meta: Meta; onBack: ()
       </form>
 
       <section className="card p-4">
-        <h2 className="mb-2 text-xl font-bold">Histórico de análises</h2>
+        <h2 className="mb-2 text-lg font-bold">Histórico de análises</h2>
         {r.historico.length === 0 ? <p>Sem decisões ainda.</p> : (
           <ul className="space-y-2">
             {r.historico.map((h, i) => (
-              <li key={i} className="border-b border-slate-100 pb-2">
+              <li key={i} className="border-b border-line pb-2">
                 <strong>{meta.statusModeracao[h.status] ?? h.status}</strong> — {dateTimeLabel(h.data)} por {h.moderador ?? '—'}<br />
                 {h.justificativa}
               </li>
@@ -253,7 +253,7 @@ function ReportDetail({ id, meta, onBack }: { id: number; meta: Meta; onBack: ()
       </section>
 
       <section className="card p-4">
-        <h2 className="mb-2 text-xl font-bold">Outros relatos deste número</h2>
+        <h2 className="mb-2 text-lg font-bold">Outros relatos deste número</h2>
         {r.outrosRelatosDoNumero.length === 0 ? <p>Nenhum.</p> : (
           <ul className="space-y-1">
             {r.outrosRelatosDoNumero.map((o: any) => (
@@ -299,7 +299,7 @@ export function AlertsSection() {
 
   return (
     <div className="space-y-4">
-      <PageTitle title="Alertas analisados" className="text-2xl sm:text-3xl">Alertas analisados</PageTitle>
+      <PageTitle title="Alertas analisados" className="text-xl sm:text-2xl">Alertas analisados</PageTitle>
       <p>Alertas aparecem em destaque (vermelho) na consulta pública. Use somente com evidências analisadas.</p>
       <form onSubmit={create} className="card grid gap-3 p-4 sm:grid-cols-2">
         <Field label="Número"><input className={smallInput} value={form.telefone} onChange={(e) => setForm({ ...form, telefone: e.target.value })} required /></Field>
@@ -315,11 +315,11 @@ export function AlertsSection() {
         <ul className="space-y-3">
           {items.map((a) => (
             <li key={a.id} className="card space-y-1 p-4">
-              <p className="text-lg font-bold">{a.telefone} — {a.status === 'ativo' ? 'Ativo' : 'Encerrado'}</p>
+              <p className="text-base font-bold">{a.telefone} — {a.status === 'ativo' ? 'Ativo' : 'Encerrado'}</p>
               <p><strong>Natureza:</strong> {a.natureza}</p>
               <p><strong>Justificativa:</strong> {a.justificativa}</p>
               <p><strong>Origem:</strong> {a.origem}</p>
-              <p className="text-slate-700">Analisado em {dateTimeLabel(a.dataAnalise)} por {a.moderador ?? '—'}</p>
+              <p className="text-slate-300">Analisado em {dateTimeLabel(a.dataAnalise)} por {a.moderador ?? '—'}</p>
               <button className={secondary} onClick={() => toggle(a)}>{a.status === 'ativo' ? 'Encerrar alerta' : 'Reativar alerta'}</button>
             </li>
           ))}
@@ -361,17 +361,17 @@ export function OfficialSection({ meta, me }: { meta: Meta; me: Me }) {
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Instituições e telefones" className="text-2xl sm:text-3xl">Instituições e telefones oficiais</PageTitle>
+      <PageTitle title="Instituições e telefones" className="text-xl sm:text-2xl">Instituições e telefones oficiais</PageTitle>
       <p>
         Regra: só cadastre números que você viu na <strong>página oficial</strong> da instituição. Informe a URL e a data da
         consulta. Resultados de buscadores não são fonte suficiente.
       </p>
-      {!isAdmin && <p className="rounded-lg bg-warn-50 p-3 text-warn-900">Seu perfil (moderador) pode consultar, mas apenas administradores alteram as fontes oficiais.</p>}
+      {!isAdmin && <p className="rounded-lg bg-warn-50 p-3 text-warn-200">Seu perfil (moderador) pode consultar, mas apenas administradores alteram as fontes oficiais.</p>}
       <Feedback ok={msg.ok} error={msg.error} />
 
       {isAdmin && (
         <section className="card space-y-3 p-4">
-          <h2 className="text-xl font-bold">Cadastrar telefone oficial</h2>
+          <h2 className="text-lg font-bold">Cadastrar telefone oficial</h2>
           <form
             className="grid gap-3 sm:grid-cols-2"
             onSubmit={(e) => {
@@ -415,7 +415,7 @@ export function OfficialSection({ meta, me }: { meta: Meta; me: Me }) {
 
       {isAdmin && (
         <section className="card space-y-3 p-4">
-          <h2 className="flex items-center gap-2 text-xl font-bold"><Sparkles aria-hidden="true" className="h-5 w-5" /> Assistente de fontes (IA)</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold"><Sparkles aria-hidden="true" className="h-5 w-5" /> Assistente de fontes (IA)</h2>
           <p>
             Abra a página oficial, copie o texto e cole abaixo. A IA organiza os números encontrados; o sistema descarta qualquer
             número que não esteja literalmente no texto. Nada é salvo sem sua confirmação.
@@ -454,12 +454,12 @@ export function OfficialSection({ meta, me }: { meta: Meta; me: Me }) {
               {candidates.candidatos.length === 0 ? <p>Nenhum número encontrado.</p> : (
                 <ul className="space-y-2">
                   {candidates.candidatos.map((c: any) => (
-                    <li key={c.digitos} className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 p-2">
+                    <li key={c.digitos} className="flex flex-wrap items-center gap-3 rounded-lg border border-line p-2">
                       <span className="font-bold">{c.telefone}</span>
                       <span>{c.tipoContato || 'tipo não identificado'}</span>
-                      {c.descricao && <span className="text-slate-700">{c.descricao}</span>}
+                      {c.descricao && <span className="text-slate-300">{c.descricao}</span>}
                       {c.jaCadastrado ? (
-                        <span className="text-ok-800">já cadastrado</span>
+                        <span className="text-ok-300">já cadastrado</span>
                       ) : (
                         <button
                           className={secondary}
@@ -481,22 +481,22 @@ export function OfficialSection({ meta, me }: { meta: Meta; me: Me }) {
       )}
 
       <section className="space-y-2">
-        <h2 className="text-xl font-bold">Telefones cadastrados</h2>
+        <h2 className="text-lg font-bold">Telefones cadastrados</h2>
         {!phones ? <Spinner label="Carregando…" /> : phones.length === 0 ? <p className="card p-4">Nenhum telefone oficial cadastrado.</p> : (
-          <div className="overflow-x-auto rounded-xl border-2 border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-xl border-2 border-line bg-surface">
             <table className="w-full min-w-[820px] text-left">
               <caption className="sr-only">Telefones oficiais</caption>
-              <thead className="bg-slate-100">
+              <thead className="bg-surface-2">
                 <tr><th className="p-2">Instituição</th><th className="p-2">Número</th><th className="p-2">Tipo</th><th className="p-2">Fonte</th><th className="p-2">Consulta</th><th className="p-2">Status</th>{isAdmin && <th className="p-2"><span className="sr-only">Ações</span></th>}</tr>
               </thead>
               <tbody>
                 {phones.map((p) => (
-                  <tr key={p.id} className="border-t border-slate-100">
+                  <tr key={p.id} className="border-t border-line">
                     <td className="p-2">{p.instituicao}</td>
                     <td className="p-2 whitespace-nowrap">{p.telefone}</td>
                     <td className="p-2">{p.tipoContato}</td>
                     <td className="p-2 break-all"><a className="link" href={p.fonte} target="_blank" rel="noopener noreferrer">{p.fonte}</a></td>
-                    <td className="p-2 whitespace-nowrap">{dateLabel(p.dataConsultaFonte)}<br /><span className="text-slate-600">por {p.validadoPor}</span></td>
+                    <td className="p-2 whitespace-nowrap">{dateLabel(p.dataConsultaFonte)}<br /><span className="text-slate-400">por {p.validadoPor}</span></td>
                     <td className="p-2">{meta.statusTelefone[p.status]}</td>
                     {isAdmin && (
                       <td className="p-2">
@@ -525,7 +525,7 @@ export function OfficialSection({ meta, me }: { meta: Meta; me: Me }) {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-xl font-bold">Instituições</h2>
+        <h2 className="text-lg font-bold">Instituições</h2>
         {isAdmin && (
           <form
             className="card grid gap-3 p-4 sm:grid-cols-4"
@@ -548,8 +548,8 @@ export function OfficialSection({ meta, me }: { meta: Meta; me: Me }) {
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {insts.map((i) => (
               <li key={i.id} className="card p-3">
-                <p className="font-bold">{i.nome} {!i.ativo && <span className="text-risk-800">(inativa)</span>}</p>
-                <p className="text-slate-700">{meta.categoriasInstituicao[i.categoria]} — {i.telefones} telefone(s) verificado(s)</p>
+                <p className="font-bold">{i.nome} {!i.ativo && <span className="text-risk-300">(inativa)</span>}</p>
+                <p className="text-slate-300">{meta.categoriasInstituicao[i.categoria]} — {i.telefones} telefone(s) verificado(s)</p>
                 {i.site && <p className="break-all text-sm">{i.site}</p>}
                 {isAdmin && (
                   <button className={`${secondary} mt-2`} onClick={() => void run(() => api(`/admin/institutions/${i.id}`, { method: 'PUT', body: { ativo: !i.ativo } }), 'Instituição atualizada.')}>
@@ -577,7 +577,7 @@ export function ContestationsSection({ meta }: { meta: Meta }) {
 
   return (
     <div className="space-y-4">
-      <PageTitle title="Contestações" className="text-2xl sm:text-3xl">Contestações e pedidos de correção</PageTitle>
+      <PageTitle title="Contestações" className="text-xl sm:text-2xl">Contestações e pedidos de correção</PageTitle>
       <Feedback ok={msg.ok} error={msg.error} />
       {!items ? <Spinner label="Carregando…" /> : items.length === 0 ? <p className="card p-4">Nenhum pedido.</p> : (
         <ul className="space-y-3">
@@ -585,9 +585,9 @@ export function ContestationsSection({ meta }: { meta: Meta }) {
             const d = drafts[c.id] ?? { status: 'procedente', resolucao: '' };
             return (
               <li key={c.id} className="card space-y-2 p-4">
-                <p className="text-lg font-bold">#{c.id} — {c.telefone} — {meta.statusContestacao[c.status]}</p>
+                <p className="text-base font-bold">#{c.id} — {c.telefone} — {meta.statusContestacao[c.status]}</p>
                 <p className="whitespace-pre-line">{c.mensagem}</p>
-                <p className="text-slate-700">Recebido em {dateTimeLabel(c.criadoEm)}{c.email && ` — resposta para ${c.email}`}</p>
+                <p className="text-slate-300">Recebido em {dateTimeLabel(c.criadoEm)}{c.email && ` — resposta para ${c.email}`}</p>
                 {c.resolucao && <p><strong>Resolução:</strong> {c.resolucao} ({c.resolvidoPor})</p>}
                 <form
                   className="grid gap-2 sm:grid-cols-[200px_1fr_auto]"
@@ -610,7 +610,7 @@ export function ContestationsSection({ meta }: { meta: Meta }) {
                   <input aria-label="Justificativa da decisão" className={smallInput} required minLength={5} placeholder="Justificativa da decisão" value={d.resolucao} onChange={(e) => setDrafts({ ...drafts, [c.id]: { ...d, resolucao: e.target.value } })} />
                   <button className={primary} type="submit">Salvar</button>
                 </form>
-                <p className="text-sm text-slate-600">Se procedente, ajuste as denúncias (ocultar/rejeitar) ou o alerta do número na seção correspondente.</p>
+                <p className="text-sm text-slate-400">Se procedente, ajuste as denúncias (ocultar/rejeitar) ou o alerta do número na seção correspondente.</p>
               </li>
             );
           })}
@@ -630,16 +630,16 @@ export function AuditSection() {
   }, [page]);
   return (
     <div className="space-y-4">
-      <PageTitle title="Histórico" className="text-2xl sm:text-3xl">Histórico de alterações (auditoria)</PageTitle>
+      <PageTitle title="Histórico" className="text-xl sm:text-2xl">Histórico de alterações (auditoria)</PageTitle>
       <ErrorSummary message={error} />
       {!data ? <Spinner label="Carregando…" /> : (
-        <div className="overflow-x-auto rounded-xl border-2 border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-xl border-2 border-line bg-surface">
           <table className="w-full min-w-[720px] text-left">
             <caption className="sr-only">Registro de auditoria</caption>
-            <thead className="bg-slate-100"><tr><th className="p-2">Data</th><th className="p-2">Usuário</th><th className="p-2">Ação</th><th className="p-2">Entidade</th><th className="p-2">Detalhes</th></tr></thead>
+            <thead className="bg-surface-2"><tr><th className="p-2">Data</th><th className="p-2">Usuário</th><th className="p-2">Ação</th><th className="p-2">Entidade</th><th className="p-2">Detalhes</th></tr></thead>
             <tbody>
               {data.itens.map((l) => (
-                <tr key={l.id} className="border-t border-slate-100 align-top">
+                <tr key={l.id} className="border-t border-line align-top">
                   <td className="p-2 whitespace-nowrap">{dateTimeLabel(l.data)}</td>
                   <td className="p-2">{l.admin ?? 'sistema'}</td>
                   <td className="p-2">{l.acao}</td>

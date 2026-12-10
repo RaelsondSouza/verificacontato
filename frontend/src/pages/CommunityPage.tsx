@@ -14,8 +14,8 @@ interface Item {
 
 const STATUS: Record<Item['situacao'], { label: string; cls: string }> = {
   alerta_analisado: { label: 'Alerta confirmado por moderador', cls: 'bg-risk-700 text-white' },
-  analisado: { label: 'Relatos analisados por moderador', cls: 'bg-warn-500 text-black' },
-  aguardando_analise: { label: 'Relatos aguardando análise', cls: 'bg-slate-200 text-slate-900' },
+  analisado: { label: 'Relatos analisados por moderador', cls: 'bg-warn-500 text-ink' },
+  aguardando_analise: { label: 'Relatos aguardando análise', cls: 'bg-surface-3 text-white' },
 };
 
 export function CommunityPage() {
@@ -59,7 +59,7 @@ export function CommunityPage() {
           {data.itens.map((item, i) => (
             <li key={`${item.telefone}-${i}`} className="card space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-2xl font-bold tracking-wide">
+                <p className="text-xl font-bold tracking-wide">
                   <span className="sr-only">Número: </span>
                   {item.telefone}
                 </p>
@@ -67,14 +67,14 @@ export function CommunityPage() {
                   {STATUS[item.situacao].label}
                 </span>
               </div>
-              <p className="text-lg">
+              <p className="text-base">
                 <strong>
                   {item.quantidade} {item.quantidade === 1 ? 'relato' : 'relatos'}
                 </strong>{' '}
                 — de {monthLabel(item.primeiroMes)} a {monthLabel(item.ultimoMes)}
               </p>
-              <p className="text-lg text-slate-700">
-                <span className="font-bold text-slate-900">Tipos relatados: </span>
+              <p className="text-base text-slate-300">
+                <span className="font-bold text-white">Tipos relatados: </span>
                 {item.categorias.join('; ')}
               </p>
             </li>
@@ -93,7 +93,7 @@ export function CommunityPage() {
         </nav>
       )}
 
-      <p className="text-lg">
+      <p className="text-base">
         Algum número está aqui por engano?{' '}
         <Link to="/contestar" className="link">
           Peça uma correção

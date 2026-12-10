@@ -40,7 +40,7 @@ export function ContestPage() {
   return (
     <div className="container-page space-y-6">
       <PageTitle title="Pedir correção ou contestar">Pedir correção ou contestar</PageTitle>
-      <p className="text-xl text-slate-700">
+      <p className="text-lg text-slate-300">
         Acha que um número foi relatado por engano, ou que uma informação oficial está errada? Explique aqui. A moderação vai
         analisar e registrar a decisão.
       </p>
@@ -70,7 +70,7 @@ export function ContestPage() {
               onChange={(e) => setMessage(e.target.value)}
               aria-invalid={errors.message ? true : undefined}
             />
-            {errors.message && <p className="mt-2 text-lg font-bold text-risk-800">{errors.message}</p>}
+            {errors.message && <p className="mt-2 text-base font-bold text-risk-300">{errors.message}</p>}
           </div>
           <div>
             <label htmlFor={emailId} className="label">

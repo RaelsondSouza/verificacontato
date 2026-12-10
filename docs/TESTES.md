@@ -26,11 +26,16 @@ cores). O contraste foi verificado à parte (seção 3).
 - `npm run build` (Vite): concluído; JS principal ~323 kB (~102 kB gzip), painel
   administrativo em bloco separado carregado sob demanda.
 
-## 3. Contraste (WCAG 2.2 AA)
+## 3. Contraste (WCAG 2.2 AA) — tema escuro
 
-Script que calcula a razão de contraste de todos os pares de cores do tema.
-Todos passam AA; menor razão 4,76:1 (texto de exemplo do campo), texto
-principal 10,35:1.
+Script que calcula a razão de contraste de todos os pares texto/fundo do tema escuro (fundo `#020420`, cartões
+`#0a0f2e`/`#10173d`, faixas de situação verde/amarela/vermelha). Todos passam AA:
+
+- menor contraste de texto: 5,62:1; botão principal (texto escuro sobre azul `#3b9eff`): 7,23:1;
+- botão vermelho: 4,83:1; borda dos campos: 4,51:1 sobre o fundo; foco amarelo: 12,09:1.
+
+Controle de tamanho do texto (A− / A+, 5 níveis, padrão 16px) e menu do celular (abre pelo botão, fecha com Esc e
+devolve o foco) têm testes automatizados próprios.
 
 ## 4. Testes manuais na aplicação local (navegador)
 

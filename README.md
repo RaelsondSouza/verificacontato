@@ -7,6 +7,8 @@ publicado como **contato oficial** de uma instituição (bancos, órgãos públi
 ou **alertas analisados** associados a ele. O foco é acessibilidade: o site foi pensado para que pessoas idosas e com
 pouca familiaridade com tecnologia consigam usá-lo sozinhas.
 
+**Visual:** tema escuro inspirado no nuxt.com, com azul como cor de destaque, fonte Montserrat (hospedada no próprio site) e botões A−/A+ para diminuir ou aumentar o texto.
+
 **Site publicado:** <https://verificacontato.vercel.app> (Vercel + Neon PostgreSQL, região São Paulo).
 
 ## Sumário

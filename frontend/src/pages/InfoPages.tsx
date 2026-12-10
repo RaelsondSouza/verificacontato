@@ -4,13 +4,13 @@ import { AI_DISCLAIMER } from '../../../shared/constants';
 
 export function AboutPage() {
   return (
-    <div className="container-page space-y-6 text-lg">
+    <div className="container-page space-y-6 text-base">
       <PageTitle title="Sobre e limites do serviço">Sobre o VerificaContato</PageTitle>
       <p>
         O VerificaContato é uma plataforma gratuita de prevenção contra golpes telefônicos. Ela ajuda você a saber se um número
         está publicado como contato oficial de uma instituição e se outras pessoas relataram tentativas de golpe com ele.
       </p>
-      <h2 className="text-2xl font-bold text-brand-900">De onde vêm as informações</h2>
+      <h2 className="text-xl font-bold text-white">De onde vêm as informações</h2>
       <ul className="ml-6 list-disc space-y-2">
         <li>
           <strong>Contatos oficiais:</strong> números publicados pelas próprias instituições em seus sites oficiais. Cada número
@@ -24,7 +24,7 @@ export function AboutPage() {
           <strong>Alertas analisados:</strong> casos revisados por um moderador, com justificativa e data.
         </li>
       </ul>
-      <h2 className="text-2xl font-bold text-brand-900">Limites importantes</h2>
+      <h2 className="text-xl font-bold text-white">Limites importantes</h2>
       <SpoofingNotice />
       <ul className="ml-6 list-disc space-y-2">
         <li>A lista de contatos oficiais não é completa. Um número não encontrado não é, necessariamente, golpe.</li>
@@ -45,12 +45,12 @@ export function AboutPage() {
 
 export function PrivacyPage() {
   return (
-    <div className="container-page space-y-6 text-lg">
+    <div className="container-page space-y-6 text-base">
       <PageTitle title="Política de privacidade">Política de privacidade</PageTitle>
       <p>
         Seguimos a Lei Geral de Proteção de Dados (LGPD — Lei 13.709/2018) e o princípio de coletar o mínimo possível.
       </p>
-      <h2 className="text-2xl font-bold text-brand-900">O que NÃO coletamos</h2>
+      <h2 className="text-xl font-bold text-white">O que NÃO coletamos</h2>
       <ul className="ml-6 list-disc space-y-2">
         <li>Não pedimos CPF, endereço, senhas, dados bancários ou documentos.</li>
         <li>Não exigimos cadastro.</li>
@@ -59,7 +59,7 @@ export function PrivacyPage() {
         </li>
         <li>Não usamos cookies de propaganda nem rastreadores.</li>
       </ul>
-      <h2 className="text-2xl font-bold text-brand-900">O que guardamos e por quê</h2>
+      <h2 className="text-xl font-bold text-white">O que guardamos e por quê</h2>
       <ul className="ml-6 list-disc space-y-2">
         <li>
           <strong>Denúncias:</strong> o número denunciado, o tipo de golpe, o canal, a data aproximada e a descrição opcional.
@@ -79,7 +79,7 @@ export function PrivacyPage() {
           <strong>Pedidos de correção:</strong> o número, sua mensagem e, se você quiser, um e-mail para resposta.
         </li>
       </ul>
-      <h2 className="text-2xl font-bold text-brand-900">Seus direitos</h2>
+      <h2 className="text-xl font-bold text-white">Seus direitos</h2>
       <p>
         Você pode pedir correção ou remoção de informações sobre um número pela página{' '}
         <Link to="/contestar" className="link">
@@ -87,7 +87,7 @@ export function PrivacyPage() {
         </Link>
         . Toda decisão da moderação fica registrada com justificativa.
       </p>
-      <h2 className="text-2xl font-bold text-brand-900">Retenção</h2>
+      <h2 className="text-xl font-bold text-white">Retenção</h2>
       <ul className="ml-6 list-disc space-y-2">
         <li>Hash do IP: até 30 dias.</li>
         <li>Respostas em cache do assistente: até 7 dias.</li>
@@ -101,7 +101,7 @@ export function NotFoundPage() {
   return (
     <div className="container-page space-y-6">
       <PageTitle title="Página não encontrada">Página não encontrada</PageTitle>
-      <p className="text-xl">O endereço digitado não existe.</p>
+      <p className="text-lg">O endereço digitado não existe.</p>
       <Link to="/" className="btn-primary">
         Ir para a página inicial
       </Link>

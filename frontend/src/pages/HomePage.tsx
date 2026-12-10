@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Flag, KeyRound, MessageCircle, PhoneOff, Search, Smartphone, Banknote } from 'lucide-react';
+import { Flag, KeyRound, ShieldCheck, MessageCircle, PhoneOff, Search, Smartphone, Banknote } from 'lucide-react';
 import { focusFirstError, ErrorSummary, PageTitle, PhoneField, SelectField, Spinner } from '../components/ui';
 import { LookupResultView } from '../components/LookupResultView';
 import { api, ApiError, type Institution, type LookupResult } from '../lib/api';
@@ -68,17 +68,22 @@ export function HomePage() {
 
   return (
     <div className="container-page space-y-10">
-      <section className="space-y-4">
-        <PageTitle title="Consultar número">Antes de confiar, verifique.</PageTitle>
-        <p className="text-2xl text-slate-800">Sua segurança começa com um número.</p>
-        <p className="text-xl text-slate-700">
-          Recebeu uma ligação ou mensagem de alguém dizendo ser do banco, de uma empresa ou do governo? Digite o número abaixo
-          e veja se ele está nas listas oficiais e se outras pessoas relataram golpes.
+      <section className="space-y-5 pt-2">
+        <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-300">
+          <ShieldCheck aria-hidden="true" className="h-4 w-4" />
+          Gratuito · sem cadastro · não guardamos sua consulta
+        </p>
+        <PageTitle title="Consultar número" className="text-3xl tracking-tight sm:text-4xl">
+          Antes de confiar, <span className="text-brand-400">verifique.</span>
+        </PageTitle>
+        <p className="text-lg text-slate-300">
+          Sua segurança começa com um número. Recebeu uma ligação ou mensagem de alguém dizendo ser do banco, de uma empresa
+          ou do governo? Digite o número abaixo e veja se ele está nas listas oficiais e se outras pessoas relataram golpes.
         </p>
       </section>
 
-      <form onSubmit={onSubmit} noValidate className="card space-y-6 border-brand-200 bg-brand-50/40 shadow-sm" aria-labelledby="form-consulta">
-        <h2 id="form-consulta" className="text-2xl font-bold text-brand-900">
+      <form onSubmit={onSubmit} noValidate className="card space-y-6 shadow-[0_0_60px_-20px_rgb(59_158_255/0.45)]" aria-labelledby="form-consulta">
+        <h2 id="form-consulta" className="text-xl font-bold text-white">
           Consultar um número
         </h2>
         <PhoneField
@@ -107,7 +112,7 @@ export function HomePage() {
         />
         <ErrorSummary message={errors.form ?? null} />
         <div className="flex flex-col gap-3 sm:flex-row">
-          <button type="submit" className="btn-primary w-full text-xl sm:w-auto" disabled={loading}>
+          <button type="submit" className="btn-primary w-full text-lg sm:w-auto" disabled={loading}>
             <Search aria-hidden="true" className="h-7 w-7" />
             {loading ? 'Consultando…' : 'Verificar número'}
           </button>
@@ -118,7 +123,7 @@ export function HomePage() {
           )}
         </div>
         {loading && <Spinner label="Consultando as fontes oficiais e os relatos…" />}
-        <p className="text-base text-slate-700">
+        <p className="text-base text-slate-300">
           Não guardamos os números que você consulta. Nunca pedimos CPF, senha ou dados bancários.
         </p>
       </form>
@@ -129,24 +134,24 @@ export function HomePage() {
         <h2 id="acoes" className="sr-only">
           Outras ações
         </h2>
-        <Link to="/denunciar" className="card flex items-start gap-4 no-underline hover:border-risk-700">
-          <Flag aria-hidden="true" className="h-10 w-10 shrink-0 text-risk-700" />
+        <Link to="/denunciar" className="card flex items-start gap-4 no-underline hover:border-risk-400">
+          <Flag aria-hidden="true" className="h-10 w-10 shrink-0 text-risk-400" />
           <span>
-            <span className="block text-2xl font-bold text-risk-800">Denunciar número suspeito</span>
-            <span className="text-lg text-slate-700">Avise outras pessoas sobre um número que tentou aplicar um golpe.</span>
+            <span className="block text-xl font-bold text-risk-300">Denunciar número suspeito</span>
+            <span className="text-base text-slate-300">Avise outras pessoas sobre um número que tentou aplicar um golpe.</span>
           </span>
         </Link>
-        <Link to="/ajuda" className="card flex items-start gap-4 no-underline hover:border-brand-700">
-          <MessageCircle aria-hidden="true" className="h-10 w-10 shrink-0 text-brand-700" />
+        <Link to="/ajuda" className="card flex items-start gap-4 no-underline hover:border-brand-500">
+          <MessageCircle aria-hidden="true" className="h-10 w-10 shrink-0 text-brand-400" />
           <span>
-            <span className="block text-2xl font-bold text-brand-900">Ajuda VerificaContato</span>
-            <span className="text-lg text-slate-700">Tire dúvidas sobre ligações e mensagens suspeitas, com linguagem simples.</span>
+            <span className="block text-xl font-bold text-white">Ajuda VerificaContato</span>
+            <span className="text-base text-slate-300">Tire dúvidas sobre ligações e mensagens suspeitas, com linguagem simples.</span>
           </span>
         </Link>
       </section>
 
       <section aria-labelledby="dicas" className="space-y-4">
-        <h2 id="dicas" className="text-3xl font-bold text-brand-900">
+        <h2 id="dicas" className="text-2xl font-bold text-white">
           3 regras que protegem você
         </h2>
         <ul className="grid gap-4 sm:grid-cols-3">
@@ -156,9 +161,9 @@ export function HomePage() {
             { icon: PhoneOff, t: 'Na dúvida, desligue', d: 'Ligue você mesmo para o número do verso do cartão.' },
           ].map(({ icon: Icon, t, d }) => (
             <li key={t} className="card space-y-2">
-              <Icon aria-hidden="true" className="h-10 w-10 text-brand-700" />
-              <p className="text-xl font-bold">{t}</p>
-              <p className="text-lg text-slate-700">{d}</p>
+              <Icon aria-hidden="true" className="h-10 w-10 text-brand-400" />
+              <p className="text-lg font-bold">{t}</p>
+              <p className="text-base text-slate-300">{d}</p>
             </li>
           ))}
         </ul>

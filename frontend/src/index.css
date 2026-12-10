@@ -1,49 +1,89 @@
 @import "tailwindcss";
-@import "@fontsource/atkinson-hyperlegible/400.css";
-@import "@fontsource/atkinson-hyperlegible/700.css";
+@import "@fontsource/montserrat/400.css";
+@import "@fontsource/montserrat/500.css";
+@import "@fontsource/montserrat/600.css";
+@import "@fontsource/montserrat/700.css";
+@import "@fontsource/montserrat/800.css";
 
+/*
+ * Tema escuro inspirado no visual do nuxt.com, com azul no lugar do verde.
+ * Todas as combinações de texto/fundo foram conferidas para contraste WCAG 2.2 AA (ver docs/TESTES.md).
+ */
 @theme {
-  --font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
-  --color-brand-800: #1e40af;
-  --color-brand-900: #1e3a8a;
-  --color-ok-50: #f0fdf4;
-  --color-ok-700: #15803d;
-  --color-ok-800: #166534;
-  --color-warn-50: #fefce8;
-  --color-warn-500: #ca8a04;
-  --color-warn-900: #713f12;
-  --color-risk-50: #fef2f2;
-  --color-risk-700: #b91c1c;
-  --color-risk-800: #991b1b;
+  --font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Fundos e linhas */
+  --color-ink: #020420;
+  --color-surface: #0a0f2e;
+  --color-surface-2: #10173d;
+  --color-surface-3: #1a2350;
+  --color-line: #1f2a55;
+  --color-line-strong: #6474b4;
+
+  /* Azul da marca (no lugar do verde #00DC82 do Nuxt) */
+  --color-brand-50: #0b1a3f;
+  --color-brand-100: #12285e;
+  --color-brand-200: #1e3a8a;
+  --color-brand-300: #a5cdfd;
+  --color-brand-400: #6cb4ff;
+  --color-brand-500: #3b9eff;
+
+  /* Situações: verde = confirmado, amarelo = não confirmado, vermelho = risco */
+  --color-ok-50: #062a17;
+  --color-ok-300: #86efac;
+  --color-ok-500: #22c55e;
+  --color-warn-50: #2b2106;
+  --color-warn-200: #fde68a;
+  --color-warn-500: #eab308;
+  --color-risk-50: #2c0b12;
+  --color-risk-300: #fca5a5;
+  --color-risk-400: #f87171;
+  --color-risk-700: #dc2626;
+  --color-risk-800: #b91c1c;
 }
 
-/* Base: texto grande por padrão (20px) e opção de texto ainda maior. */
-html { font-size: 125%; -webkit-text-size-adjust: 100%; }
-html[data-texto="grande"] { font-size: 143.75%; }
-body { @apply bg-white text-slate-900 font-sans leading-relaxed antialiased; }
+/*
+ * Tamanho do texto: começa no tamanho normal (16px). A pessoa pode diminuir ou aumentar
+ * pelos botões A− / A+ no topo; a escolha fica salva no navegador.
+ */
+html { font-size: 100%; -webkit-text-size-adjust: 100%; color-scheme: dark; }
+html[data-texto="pequeno"] { font-size: 87.5%; }
+html[data-texto="grande"] { font-size: 112.5%; }
+html[data-texto="maior"] { font-size: 125%; }
+html[data-texto="enorme"] { font-size: 143.75%; }
+
+body {
+  @apply bg-ink font-sans leading-relaxed text-slate-200 antialiased;
+  /* Brilho azul no topo, como o gradiente verde do nuxt.com */
+  background-image: radial-gradient(ellipse 80% 420px at 50% -60px, rgb(59 158 255 / 0.28), transparent 70%);
+  background-repeat: no-repeat;
+}
 
 /* Foco sempre visível e forte para quem navega pelo teclado. */
-:focus-visible { outline: 4px solid #f59e0b; outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 4px solid #fbbf24; outline-offset: 3px; border-radius: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-@utility btn { @apply inline-flex min-h-14 items-center justify-center gap-3 rounded-xl px-6 py-3 text-lg font-bold no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-60; }
-@utility btn-primary { @apply btn bg-brand-700 text-white hover:bg-brand-800; }
-@utility btn-secondary { @apply btn border-2 border-brand-700 bg-white text-brand-800 hover:bg-brand-50; }
+@utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-base font-semibold no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-60; }
+@utility btn-primary { @apply btn bg-brand-500 text-ink hover:bg-brand-400; }
+@utility btn-secondary { @apply btn border border-line-strong bg-surface text-white hover:bg-surface-2; }
 @utility btn-danger { @apply btn bg-risk-700 text-white hover:bg-risk-800; }
-@utility btn-ghost { @apply btn min-h-12 px-4 text-base text-brand-800 underline hover:bg-brand-50; }
-@utility input { @apply block w-full min-h-14 rounded-xl border-2 border-slate-500 bg-white px-4 py-3 text-xl text-slate-900 placeholder:text-slate-500 focus:border-brand-700; }
-@utility input-error { @apply border-risk-700 bg-risk-50; }
-@utility label { @apply mb-2 block text-lg font-bold text-slate-900; }
-@utility hint { @apply mb-2 block text-base text-slate-700; }
-@utility card { @apply rounded-2xl border-2 border-slate-200 bg-white p-5 sm:p-7; }
-@utility link { @apply font-bold text-brand-800 underline underline-offset-4 hover:text-brand-900; }
+@utility btn-ghost { @apply btn px-4 text-base text-brand-300 underline hover:bg-surface-2; }
+@utility input { @apply block w-full min-h-12 rounded-lg border border-line-strong bg-ink px-4 py-2.5 text-lg text-white placeholder:text-slate-400 focus:border-brand-400; }
+@utility input-error { @apply border-2 border-risk-400 bg-risk-50; }
+@utility label { @apply mb-1.5 block text-base font-semibold text-white; }
+@utility hint { @apply mb-2 block text-sm text-slate-300; }
+@utility card { @apply rounded-xl border border-line bg-surface p-5 sm:p-7; }
+@utility link { @apply font-semibold text-brand-400 underline underline-offset-4 hover:text-brand-300; }
 @utility container-page { @apply mx-auto w-full max-w-3xl px-4 sm:px-6; }
 @utility container-wide { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+
+/* Com texto aumentado, o menu em linha não cabe: usa o botão "Menu" em qualquer tela. */
+html[data-texto="maior"] .nav-inline, html[data-texto="enorme"] .nav-inline { display: none; }
+html[data-texto="maior"] .menu-btn, html[data-texto="enorme"] .menu-btn { display: flex; }
+html[data-texto="maior"] .menu-panel, html[data-texto="enorme"] .menu-panel { display: block; }
+
+/* Campo de data/seleção nativos no tema escuro */
+select, input[type="date"] { color-scheme: dark; }

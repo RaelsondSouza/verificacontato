@@ -41,20 +41,20 @@ export default function AdminApp() {
   if (!meta) return <div className="p-8"><Spinner label="Carregando painel…" /></div>;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-base">
-      <header className="border-b-4 border-brand-700 bg-white">
+    <div className="min-h-screen bg-surface-2 text-base">
+      <header className="border-b-4 border-brand-500 bg-surface">
         <div className="container-wide flex flex-wrap items-center justify-between gap-3 py-3">
           <Link to="/admin" className="no-underline" aria-label="Painel administrativo">
             <Logo />
           </Link>
           <div className="flex items-center gap-3">
-            <span className="text-base text-slate-700">
+            <span className="text-base text-slate-300">
               {me.email} ({me.papel === 'admin' ? 'administrador' : 'moderador'})
             </span>
             <LogoutButton onLogout={() => setMe(null)} />
           </div>
         </div>
-        <nav aria-label="Menu do painel" className="border-t border-slate-200 bg-brand-50">
+        <nav aria-label="Menu do painel" className="border-t border-line bg-brand-50">
           <ul className="container-wide flex flex-wrap gap-1 py-2">
             {[
               { to: '/admin', label: 'Indicadores', icon: BarChart3, end: true },
@@ -70,7 +70,7 @@ export default function AdminApp() {
                   end={end}
                   className={({ isActive }) =>
                     `flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 font-bold no-underline ${
-                      isActive ? 'bg-brand-700 text-white' : 'text-brand-900 hover:bg-brand-100'
+                      isActive ? 'bg-brand-500 text-ink' : 'text-white hover:bg-brand-100'
                     }`
                   }
                 >
@@ -102,7 +102,7 @@ function LogoutButton({ onLogout }: { onLogout: () => void }) {
   return (
     <button
       type="button"
-      className="btn-ghost min-h-11 border-2 border-slate-300 no-underline"
+      className="btn-ghost min-h-11 border-2 border-line-strong no-underline"
       onClick={async () => {
         await api('/admin/logout', { method: 'POST', body: {} }).catch(() => undefined);
         onLogout();
@@ -137,7 +137,7 @@ function LoginPage({ onLogin }: { onLogin: (me: Me) => void }) {
     <div className="flex min-h-screen items-center justify-center bg-brand-50 p-4">
       <main className="card w-full max-w-md space-y-6">
         <Logo />
-        <PageTitle title="Acesso administrativo" className="text-2xl sm:text-3xl">
+        <PageTitle title="Acesso administrativo" className="text-xl sm:text-2xl">
           Acesso administrativo
         </PageTitle>
         <form onSubmit={submit} className="space-y-4">
@@ -191,26 +191,26 @@ function Dashboard({ meta }: { meta: Meta }) {
   ];
   return (
     <div className="space-y-6">
-      <PageTitle title="Indicadores" className="text-2xl sm:text-3xl">Indicadores gerais</PageTitle>
+      <PageTitle title="Indicadores" className="text-xl sm:text-2xl">Indicadores gerais</PageTitle>
       {!meta.iaConfigurada && (
-        <p className="rounded-xl border-2 border-warn-500 bg-warn-50 p-3 text-warn-900">
+        <p className="rounded-xl border-2 border-warn-500 bg-warn-50 p-3 text-warn-200">
           A Gemini API não está configurada (GEMINI_API_KEY). O assistente usa orientações padrão e a análise por IA fica indisponível.
         </p>
       )}
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map((t) => (
           <li key={t.label} className="card p-4">
-            <p className="text-3xl font-bold text-brand-900">{t.value}</p>
-            <p className="text-slate-700">{t.label}</p>
+            <p className="text-2xl font-bold text-white">{t.value}</p>
+            <p className="text-slate-300">{t.label}</p>
           </li>
         ))}
       </ul>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card p-4">
-          <h2 className="mb-2 text-xl font-bold">Denúncias por status</h2>
+          <h2 className="mb-2 text-lg font-bold">Denúncias por status</h2>
           <ul>
             {Object.entries(meta.statusModeracao).map(([k, label]) => (
-              <li key={k} className="flex justify-between border-b border-slate-100 py-1">
+              <li key={k} className="flex justify-between border-b border-line py-1">
                 <span>{label}</span>
                 <strong>{stats.relatosPorStatus[k] ?? 0}</strong>
               </li>
@@ -218,13 +218,13 @@ function Dashboard({ meta }: { meta: Meta }) {
           </ul>
         </section>
         <section className="card p-4">
-          <h2 className="mb-2 text-xl font-bold">Números mais relatados (visíveis)</h2>
+          <h2 className="mb-2 text-lg font-bold">Números mais relatados (visíveis)</h2>
           {stats.numerosMaisRelatados.length === 0 ? (
             <p>Nenhum relato ainda.</p>
           ) : (
             <ul>
               {stats.numerosMaisRelatados.map((n) => (
-                <li key={n.telefone} className="flex justify-between border-b border-slate-100 py-1">
+                <li key={n.telefone} className="flex justify-between border-b border-line py-1">
                   <span>{n.telefone}</span>
                   <strong>{n.quantidade}</strong>
                 </li>
@@ -233,7 +233,7 @@ function Dashboard({ meta }: { meta: Meta }) {
           )}
         </section>
         <section className="card p-4 lg:col-span-2">
-          <h2 className="mb-2 text-xl font-bold">Denúncias nos últimos 7 dias</h2>
+          <h2 className="mb-2 text-lg font-bold">Denúncias nos últimos 7 dias</h2>
           {stats.relatosUltimos7Dias.length === 0 ? (
             <p>Nenhuma denúncia nos últimos 7 dias.</p>
           ) : (
@@ -243,7 +243,7 @@ function Dashboard({ meta }: { meta: Meta }) {
               </thead>
               <tbody>
                 {stats.relatosUltimos7Dias.map((d) => (
-                  <tr key={d.dia} className="border-t border-slate-100">
+                  <tr key={d.dia} className="border-t border-line">
                     <td className="py-1">{d.dia.split('-').reverse().join('/')}</td>
                     <td className="py-1 font-bold">{d.qtd}</td>
                   </tr>

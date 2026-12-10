@@ -157,3 +157,38 @@ describe('Outras páginas sem violações de acessibilidade', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+describe('Cabeçalho: tamanho do texto e menu', () => {
+  it('começa no tamanho normal, diminui e aumenta, e respeita os limites', async () => {
+    const { Layout } = await import('../../frontend/src/components/Layout');
+    localStorage.clear();
+    const user = userEvent.setup();
+    wrap(<Layout />);
+    const html = document.documentElement;
+    expect(html.dataset.texto).toBe('normal');
+    const menos = screen.getByRole('button', { name: 'Diminuir o texto' });
+    const mais = screen.getByRole('button', { name: 'Aumentar o texto' });
+    await user.click(menos);
+    expect(html.dataset.texto).toBe('pequeno');
+    expect(menos).toBeDisabled();
+    for (let i = 0; i < 4; i++) await user.click(mais);
+    expect(html.dataset.texto).toBe('enorme');
+    expect(mais).toBeDisabled();
+    expect(localStorage.getItem('vc-texto')).toBe('enorme');
+  });
+
+  it('abre o menu pelo botão, fecha com Esc e devolve o foco', async () => {
+    const { Layout } = await import('../../frontend/src/components/Layout');
+    const user = userEvent.setup();
+    const { container } = wrap(<Layout />);
+    const botao = screen.getByRole('button', { name: 'Menu' });
+    expect(botao).toHaveAttribute('aria-expanded', 'false');
+    await user.click(botao);
+    expect(botao).toHaveAttribute('aria-expanded', 'true');
+    expect(container.querySelector('#menu-celular')).not.toBeNull();
+    await user.keyboard('{Escape}');
+    expect(container.querySelector('#menu-celular')).toBeNull();
+    expect(botao).toHaveFocus();
+    await expectNoAxeViolations(container);
+  });
+});

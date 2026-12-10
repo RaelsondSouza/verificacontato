@@ -71,26 +71,26 @@ export function ProtectionPage() {
   return (
     <div className="container-page space-y-8">
       <PageTitle title="Como se proteger de golpes">Como se proteger de golpes</PageTitle>
-      <p className="text-xl text-slate-700">
+      <p className="text-lg text-slate-300">
         Golpistas usam pressa, medo e a confiança em nomes conhecidos. Conheça os golpes mais comuns. Os exemplos abaixo são
         fictícios.
       </p>
 
-      <section aria-labelledby="emergencia" className="card space-y-4 border-4 border-risk-700 bg-risk-50">
-        <h2 id="emergencia" className="text-3xl font-bold text-risk-800">
+      <section aria-labelledby="emergencia" className="card space-y-4 border-4 border-risk-400 bg-risk-50">
+        <h2 id="emergencia" className="text-2xl font-bold text-risk-300">
           Recebi uma ligação suspeita. O que devo fazer?
         </h2>
         <EmergencySteps />
       </section>
 
       <nav aria-labelledby="indice" className="card">
-        <h2 id="indice" className="mb-3 text-2xl font-bold">
+        <h2 id="indice" className="mb-3 text-xl font-bold">
           Escolha um assunto
         </h2>
         <ul className="grid gap-2 sm:grid-cols-2">
           {TOPICS.map((t) => (
             <li key={t.id}>
-              <a href={`#${t.id}`} className="link text-lg">
+              <a href={`#${t.id}`} className="link text-base">
                 {t.title}
               </a>
             </li>
@@ -100,18 +100,18 @@ export function ProtectionPage() {
 
       {TOPICS.map((t) => (
         <section key={t.id} id={t.id} aria-labelledby={`${t.id}-t`} className="card scroll-mt-6 space-y-3">
-          <h2 id={`${t.id}-t`} className="text-2xl font-bold text-brand-900">
+          <h2 id={`${t.id}-t`} className="text-xl font-bold text-white">
             {t.title}
           </h2>
-          <p className="text-lg">
+          <p className="text-base">
             <strong>Como funciona: </strong>
             {t.how}
           </p>
-          <blockquote className="rounded-xl border-l-8 border-warn-500 bg-warn-50 p-4 text-lg italic text-warn-900">
+          <blockquote className="rounded-xl border-l-8 border-warn-500 bg-warn-50 p-4 text-base italic text-warn-200">
             <span className="sr-only">Exemplo fictício: </span>
             {t.example}
           </blockquote>
-          <p className="text-lg">
+          <p className="text-base">
             <strong>O que fazer: </strong>
             {t.todo}
           </p>
@@ -119,8 +119,8 @@ export function ProtectionPage() {
       ))}
 
       <section className="card space-y-3 bg-brand-50">
-        <h2 className="text-2xl font-bold text-brand-900">Se você já caiu em um golpe</h2>
-        <ol className="ml-6 list-decimal space-y-2 text-lg">
+        <h2 className="text-xl font-bold text-white">Se você já caiu em um golpe</h2>
+        <ol className="ml-6 list-decimal space-y-2 text-base">
           <li>Ligue imediatamente para o seu banco pelo número do verso do cartão.</li>
           <li>Troque suas senhas.</li>
           <li>Se fez um Pix, peça ao banco o MED (Mecanismo Especial de Devolução) o quanto antes.</li>

@@ -64,7 +64,7 @@ export function AssistantPage() {
   return (
     <div className="container-page space-y-6">
       <PageTitle title="Ajuda VerificaContato">Ajuda VerificaContato</PageTitle>
-      <p className="text-xl text-slate-700">
+      <p className="text-lg text-slate-300">
         Recebeu uma ligação ou mensagem estranha? Escreva o que aconteceu e receba orientações em linguagem simples.
       </p>
       <Notice tone="warn" title="Nunca escreva aqui">
@@ -73,7 +73,7 @@ export function AssistantPage() {
 
       {messages.length === 0 && (
         <section aria-labelledby="exemplos" className="space-y-3">
-          <h2 id="exemplos" className="text-2xl font-bold">
+          <h2 id="exemplos" className="text-xl font-bold">
             Escolha uma pergunta ou escreva a sua:
           </h2>
           <ul className="grid gap-3">
@@ -81,7 +81,7 @@ export function AssistantPage() {
               <li key={ex}>
                 <button
                   type="button"
-                  className="w-full rounded-xl border-2 border-brand-200 bg-brand-50 p-4 text-left text-lg hover:border-brand-700"
+                  className="w-full rounded-xl border-2 border-brand-200 bg-brand-50 p-4 text-left text-base hover:border-brand-500"
                   onClick={() => void send(ex)}
                   disabled={loading}
                 >
@@ -100,18 +100,18 @@ export function AssistantPage() {
               <li
                 key={i}
                 ref={i === messages.length - 1 ? lastRef : undefined}
-                className={`flex gap-3 rounded-2xl p-4 text-lg ${
-                  m.role === 'user' ? 'ml-6 bg-brand-700 text-white sm:ml-16' : 'mr-2 border-2 border-slate-200 bg-white sm:mr-10'
+                className={`flex gap-3 rounded-2xl p-4 text-base ${
+                  m.role === 'user' ? 'ml-6 bg-brand-500 text-ink sm:ml-16' : 'mr-2 border-2 border-line bg-surface sm:mr-10'
                 }`}
               >
                 {m.role === 'user' ? (
                   <User aria-hidden="true" className="mt-1 h-7 w-7 shrink-0" />
                 ) : (
-                  <Bot aria-hidden="true" className="mt-1 h-7 w-7 shrink-0 text-brand-700" />
+                  <Bot aria-hidden="true" className="mt-1 h-7 w-7 shrink-0 text-brand-400" />
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="sr-only">{m.role === 'user' ? 'Você perguntou:' : 'Resposta da Ajuda VerificaContato:'}</p>
-                  {m.aviso && <p className="mb-2 rounded-lg bg-warn-50 p-2 text-base text-warn-900">{m.aviso}</p>}
+                  {m.aviso && <p className="mb-2 rounded-lg bg-warn-50 p-2 text-base text-warn-200">{m.aviso}</p>}
                   <div className="whitespace-pre-line break-words">{m.content.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^\s*[*-]\s+/gm, '• ')}</div>
                 </div>
               </li>
@@ -158,7 +158,7 @@ export function AssistantPage() {
         </div>
       </form>
 
-      <p className="text-base text-slate-700">{AI_DISCLAIMER}</p>
+      <p className="text-base text-slate-300">{AI_DISCLAIMER}</p>
     </div>
   );
 }

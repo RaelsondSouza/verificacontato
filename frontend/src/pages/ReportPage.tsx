@@ -107,7 +107,7 @@ export function ReportPage() {
   return (
     <div className="container-page space-y-6">
       <PageTitle title="Denunciar número suspeito">Denunciar número suspeito</PageTitle>
-      <p className="text-xl text-slate-700">
+      <p className="text-lg text-slate-300">
         Conte qual número tentou aplicar um golpe. Seu relato ajuda outras pessoas. Não é preciso se cadastrar.
       </p>
       <Notice tone="info" title="Para sua segurança">
@@ -139,8 +139,8 @@ export function ReportPage() {
             {Object.entries(CONTACT_CHANNELS).map(([value, label]) => (
               <label
                 key={value}
-                className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 text-lg ${
-                  channel === value ? 'border-brand-700 bg-brand-50 font-bold' : 'border-slate-400'
+                className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 text-base ${
+                  channel === value ? 'border-brand-500 bg-brand-50 font-bold' : 'border-line-strong'
                 }`}
               >
                 <input
@@ -149,14 +149,14 @@ export function ReportPage() {
                   value={value}
                   checked={channel === value}
                   onChange={() => setChannel(value)}
-                  className="h-6 w-6 accent-brand-700"
+                  className="h-6 w-6 accent-brand-500"
                   aria-invalid={errors.channel ? true : undefined}
                 />
                 {label}
               </label>
             ))}
           </div>
-          {errors.channel && <p className="mt-2 text-lg font-bold text-risk-800">{errors.channel}</p>}
+          {errors.channel && <p className="mt-2 text-base font-bold text-risk-300">{errors.channel}</p>}
         </fieldset>
         <div>
           <label htmlFor={dateId} className="label">
@@ -171,7 +171,7 @@ export function ReportPage() {
             onChange={(e) => setDate(e.target.value)}
             aria-invalid={errors.date ? true : undefined}
           />
-          {errors.date && <p className="mt-2 text-lg font-bold text-risk-800">{errors.date}</p>}
+          {errors.date && <p className="mt-2 text-base font-bold text-risk-300">{errors.date}</p>}
         </div>
         <div>
           <label htmlFor={descId} className="label">
@@ -189,7 +189,7 @@ export function ReportPage() {
             onChange={(e) => setDescription(e.target.value)}
             aria-describedby={`${descId}-hint ${descId}-count`}
           />
-          <p id={`${descId}-count`} className="mt-1 text-base text-slate-700">
+          <p id={`${descId}-count`} className="mt-1 text-base text-slate-300">
             {description.length} de 600 caracteres
           </p>
         </div>
@@ -201,11 +201,11 @@ export function ReportPage() {
           </label>
         </div>
         <ErrorSummary message={errors.form ?? (Object.keys(errors).length ? 'Corrija os campos marcados em vermelho.' : null)} />
-        <button type="submit" className="btn-danger w-full text-xl sm:w-auto" disabled={sending}>
+        <button type="submit" className="btn-danger w-full text-lg sm:w-auto" disabled={sending}>
           <Send aria-hidden="true" className="h-6 w-6" />
           {sending ? 'Enviando…' : 'Enviar denúncia'}
         </button>
-        <p className="text-base text-slate-700">
+        <p className="text-base text-slate-300">
           Ao enviar, você declara que o relato é verdadeiro. Relatos falsos ou ofensivos são removidos.{' '}
           <Link to="/privacidade" className="link">
             Como tratamos os dados

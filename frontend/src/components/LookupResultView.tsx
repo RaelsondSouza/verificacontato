@@ -23,7 +23,7 @@ export const LookupResultView = forwardRef<HTMLHeadingElement, { result: LookupR
 
   return (
     <section aria-labelledby="resultado-titulo" className="space-y-6">
-      <h2 id="resultado-titulo" ref={ref} tabIndex={-1} className="text-3xl font-bold text-brand-900 outline-none">
+      <h2 id="resultado-titulo" ref={ref} tabIndex={-1} className="text-2xl font-bold text-white outline-none">
         Resultado para <span className="whitespace-nowrap">{result.telefone.formatado}</span>
       </h2>
 
@@ -32,7 +32,7 @@ export const LookupResultView = forwardRef<HTMLHeadingElement, { result: LookupR
         <Notice tone="risk" icon={ShieldAlert} title="Alerta analisado pela nossa equipe">
           <p>Este número tem um alerta registrado após análise de um moderador.</p>
           {alertas.map((a, i) => (
-            <dl key={i} className="mt-3 grid gap-x-4 gap-y-1 rounded-xl bg-white/70 p-4 sm:grid-cols-[auto_1fr]">
+            <dl key={i} className="mt-3 grid gap-x-4 gap-y-1 rounded-xl bg-surface-2/70 p-4 sm:grid-cols-[auto_1fr]">
               <dt className="font-bold">Natureza do alerta:</dt>
               <dd>{a.natureza}</dd>
               <dt className="font-bold">Justificativa:</dt>
@@ -87,7 +87,7 @@ export const LookupResultView = forwardRef<HTMLHeadingElement, { result: LookupR
               ? `${relatos.analisados} ${relatos.analisados === 1 ? 'relato já foi analisado' : 'relatos já foram analisados'} por moderador; ${relatos.aguardandoAnalise} aguardando análise.`
               : 'Nenhum relato foi analisado ainda. São informações enviadas pela comunidade, sem confirmação.'}
           </p>
-          <p className="rounded-xl bg-white/70 p-3 text-base">
+          <p className="rounded-xl bg-surface-2/70 p-3 text-base">
             Relatos são enviados por usuários e não são prova de fraude. Use-os como sinal de alerta.
           </p>
         </Notice>
@@ -97,7 +97,7 @@ export const LookupResultView = forwardRef<HTMLHeadingElement, { result: LookupR
       {found && (
         <Notice tone="ok" icon={BadgeCheck} title="Este número consta entre os contatos oficiais publicados pela instituição na fonte consultada.">
           {oficial.map((o, i) => (
-            <dl key={i} className="mt-2 grid gap-x-4 gap-y-1 rounded-xl bg-white/70 p-4 sm:grid-cols-[auto_1fr]">
+            <dl key={i} className="mt-2 grid gap-x-4 gap-y-1 rounded-xl bg-surface-2/70 p-4 sm:grid-cols-[auto_1fr]">
               <dt className="font-bold">Número consultado:</dt>
               <dd>{result.telefone.formatado}</dd>
               <dt className="font-bold">Instituição:</dt>
@@ -187,8 +187,8 @@ export const LookupResultView = forwardRef<HTMLHeadingElement, { result: LookupR
       <SpoofingNotice />
 
       {(hasReports || hasAlerts || !found) && (
-        <div className="card border-risk-700">
-          <h3 className="mb-4 text-2xl font-bold text-risk-800">Recebeu uma ligação suspeita? Faça assim:</h3>
+        <div className="card border-risk-400">
+          <h3 className="mb-4 text-xl font-bold text-risk-300">Recebeu uma ligação suspeita? Faça assim:</h3>
           <EmergencySteps compact />
         </div>
       )}
