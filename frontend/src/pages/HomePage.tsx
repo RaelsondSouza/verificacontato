@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Flag, KeyRound, ShieldCheck, MessageCircle, PhoneOff, Search, Smartphone, Banknote } from 'lucide-react';
-import { focusFirstError, ErrorSummary, PageTitle, PhoneField, SelectField, Spinner } from '../components/ui';
+import { Flag, KeyRound, ShieldCheck, MessageCircle, PhoneOff, RotateCcw, Search, Smartphone, Banknote } from 'lucide-react';
+import { focusFirstError, ErrorSummary, PageTitle, PhoneField, SelectField } from '../components/ui';
 import { LookupResultView } from '../components/LookupResultView';
 import { api, ApiError, type Institution, type LookupResult } from '../lib/api';
 import { PHONE_ERROR_MESSAGES, parsePhone } from '../../../shared/phone';
@@ -15,6 +15,7 @@ export function HomePage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<LookupResult | null>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
+  const focusPhoneNext = useRef(false);
 
   useEffect(() => {
     api<Institution[]>('/institutions')
@@ -24,6 +25,10 @@ export function HomePage() {
 
   useEffect(() => {
     if (result) resultRef.current?.focus();
+    else if (focusPhoneNext.current) {
+      focusPhoneNext.current = false;
+      document.querySelector<HTMLInputElement>('input[name="telefone"]')?.focus();
+    }
   }, [result]);
 
   async function onSubmit(e: FormEvent) {
@@ -58,6 +63,12 @@ export function HomePage() {
     }
   }
 
+  /** "Nova busca": volta ao formulário vazio e coloca o cursor no primeiro campo. */
+  function newSearch() {
+    focusPhoneNext.current = true;
+    clear();
+  }
+
   function clear() {
     setPhone('');
     setConfirm('');
@@ -72,7 +83,7 @@ export function HomePage() {
         Computador (lg+): texto de apresentação e atalhos à esquerda, formulário à direita.
         Celular/tablet: uma coluna, na ordem apresentação → formulário → atalhos.
       */}
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-8 xl:gap-x-20">
         <section className="space-y-5 pt-2 lg:col-start-1 lg:row-start-1 lg:pt-8">
           <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-300">
             <ShieldCheck aria-hidden="true" className="h-4 w-4" />
@@ -89,56 +100,74 @@ export function HomePage() {
           </p>
         </section>
 
-        <form
-          onSubmit={onSubmit}
-          noValidate
-          className="card space-y-6 shadow-[0_0_60px_-20px_rgb(33_183_154/0.35)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
-          aria-labelledby="form-consulta"
-        >
-          <h2 id="form-consulta" className="text-xl font-bold text-fg">
-            Consultar um número
-          </h2>
-          <PhoneField
-            name="telefone"
-            label="Digite o número de telefone que entrou em contato com você."
-            hint="Com DDD. Exemplos: (11) 98765-4321, 0800 123 4567 ou 4004-0001."
-            value={phone}
-            onChange={setPhone}
-            error={errors.phone}
-          />
-          <PhoneField
-            name="confirmacao"
-            label="Digite novamente o mesmo número para confirmar."
-            hint="Isso evita erros de digitação."
-            value={confirm}
-            onChange={setConfirm}
-            error={errors.confirm}
-          />
-          <SelectField
-            label="De qual instituição a pessoa disse ser? (opcional)"
-            hint="Se não souber, pode deixar em branco."
-            value={institutionId}
-            onChange={setInstitutionId}
-            placeholder="Não sei / Não quero informar"
-            options={institutions.map((i) => ({ value: String(i.id), label: i.nome }))}
-          />
-          <ErrorSummary message={errors.form ?? null} />
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <button type="submit" className="btn-primary w-full whitespace-nowrap text-lg sm:w-auto" disabled={loading}>
-              <Search aria-hidden="true" className="h-7 w-7" />
-              {loading ? 'Consultando…' : 'Verificar número'}
-            </button>
-            {(phone || confirm || result) && (
-              <button type="button" className="btn-ghost" onClick={clear}>
-                Limpar e consultar outro número
+        {/* Bloco de consulta: formulário → "Verificando…" → resultado + "Nova busca", tudo no mesmo cartão. */}
+        <div className="card shadow-[0_0_60px_-20px_rgb(33_183_154/0.35)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+          {result ? (
+            <div className="space-y-6">
+              <LookupResultView ref={resultRef} result={result} />
+              <button type="button" className="btn-primary w-full text-lg sm:w-auto" onClick={newSearch}>
+                <RotateCcw aria-hidden="true" className="h-6 w-6" />
+                Nova busca
               </button>
-            )}
-          </div>
-          {loading && <Spinner label="Consultando as fontes oficiais e os relatos…" />}
-          <p className="text-base text-fg-muted">
-            Não guardamos os números que você consulta. Nunca pedimos CPF, senha ou dados bancários.
-          </p>
-        </form>
+            </div>
+          ) : loading ? (
+            <div role="status" className="flex min-h-[22rem] flex-col items-center justify-center gap-5 text-center">
+              <span aria-hidden="true" className="h-14 w-14 animate-spin rounded-full border-[6px] border-brand-200 border-t-brand-400" />
+              <p className="text-xl font-semibold text-fg">Verificando…</p>
+              <p className="text-base text-fg-muted">Consultando as fontes oficiais e os relatos da comunidade.</p>
+            </div>
+          ) : (
+            <form
+              onSubmit={onSubmit}
+              noValidate
+              className="space-y-6"
+              aria-labelledby="form-consulta"
+            >
+              <h2 id="form-consulta" className="text-xl font-bold text-fg">
+                Consultar um número
+              </h2>
+              <PhoneField
+                name="telefone"
+                label="Digite o número de telefone que entrou em contato com você."
+                hint="Com DDD. Exemplos: (11) 98765-4321, 0800 123 4567 ou 4004-0001."
+                value={phone}
+                onChange={setPhone}
+                error={errors.phone}
+              />
+              <PhoneField
+                name="confirmacao"
+                label="Digite novamente o mesmo número para confirmar."
+                hint="Isso evita erros de digitação."
+                value={confirm}
+                onChange={setConfirm}
+                error={errors.confirm}
+              />
+              <SelectField
+                label="De qual instituição a pessoa disse ser? (opcional)"
+                hint="Se não souber, pode deixar em branco."
+                value={institutionId}
+                onChange={setInstitutionId}
+                placeholder="Não sei / Não quero informar"
+                options={institutions.map((i) => ({ value: String(i.id), label: i.nome }))}
+              />
+              <ErrorSummary message={errors.form ?? null} />
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <button type="submit" className="btn-primary w-full whitespace-nowrap text-lg sm:w-auto" disabled={loading}>
+                  <Search aria-hidden="true" className="h-7 w-7" />
+                  {loading ? 'Consultando…' : 'Verificar número'}
+                </button>
+                {(phone || confirm) && (
+                  <button type="button" className="btn-ghost" onClick={clear}>
+                    Limpar os campos
+                  </button>
+                )}
+              </div>
+              <p className="text-base text-fg-muted">
+                Não guardamos os números que você consulta. Nunca pedimos CPF, senha ou dados bancários.
+              </p>
+            </form>
+          )}
+        </div>
 
         <section aria-labelledby="acoes" className="grid gap-4 sm:grid-cols-2 lg:col-start-1 lg:row-start-2 lg:grid-cols-1 lg:self-start">
           <h2 id="acoes" className="sr-only">
@@ -159,10 +188,6 @@ export function HomePage() {
             </span>
           </Link>
         </section>
-      </div>
-
-      <div aria-live="polite" className="mx-auto max-w-4xl">
-        {result && <LookupResultView ref={resultRef} result={result} />}
       </div>
 
       <section aria-labelledby="dicas" className="space-y-4">

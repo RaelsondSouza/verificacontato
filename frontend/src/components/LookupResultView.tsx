@@ -23,7 +23,7 @@ export const LookupResultView = forwardRef<HTMLHeadingElement, { result: LookupR
 
   return (
     <section aria-labelledby="resultado-titulo" className="space-y-6">
-      <h2 id="resultado-titulo" ref={ref} tabIndex={-1} className="text-2xl font-bold text-fg outline-none">
+      <h2 id="resultado-titulo" ref={ref} tabIndex={-1} className="scroll-mt-28 text-2xl font-bold text-fg outline-none">
         Resultado para <span className="whitespace-nowrap">{result.telefone.formatado}</span>
       </h2>
 

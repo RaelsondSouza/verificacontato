@@ -70,6 +70,35 @@ describe('Página inicial', () => {
     await user.click(screen.getByRole('button', { name: /Verificar número/ }));
     expect(await screen.findByText(/Falta o DDD/)).toBeInTheDocument();
   });
+
+  it('mostra "Verificando…", depois o resultado no mesmo bloco e "Nova busca" volta ao formulário vazio', async () => {
+    let respond: (r: Response) => void = () => {};
+    fetchMock.mockImplementation((url: string) => {
+      if (url.endsWith('/api/institutions')) return Promise.resolve(new Response('[]'));
+      if (url.endsWith('/api/lookup')) return new Promise<Response>((r) => (respond = r));
+      return Promise.resolve(new Response('{}', { status: 500 }));
+    });
+    const user = userEvent.setup();
+    const { container } = wrap(<HomePage />);
+    await user.type(screen.getByLabelText('Digite o número de telefone que entrou em contato com você.'), '40040001');
+    await user.type(screen.getByLabelText('Digite novamente o mesmo número para confirmar.'), '40040001');
+    await user.click(screen.getByRole('button', { name: /Verificar número/ }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Verificando…');
+    expect(screen.queryByRole('button', { name: /Verificar número/ })).not.toBeInTheDocument();
+
+    respond(new Response(JSON.stringify(base)));
+    const heading = await screen.findByRole('heading', { name: /Resultado para 4004-0001/ });
+    expect(heading).toHaveFocus();
+    expect(screen.queryByText('Verificando…')).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Nova busca' }));
+    const phone = screen.getByLabelText('Digite o número de telefone que entrou em contato com você.');
+    expect(phone).toHaveValue('');
+    expect(phone).toHaveFocus();
+    expect(screen.queryByRole('heading', { name: /Resultado para/ })).not.toBeInTheDocument();
+  });
 });
 
 const base: LookupResult = {
