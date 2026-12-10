@@ -13,9 +13,9 @@ interface Item {
 }
 
 const STATUS: Record<Item['situacao'], { label: string; cls: string }> = {
-  alerta_analisado: { label: 'Alerta confirmado por moderador', cls: 'bg-risk-700 text-white' },
-  analisado: { label: 'Relatos analisados por moderador', cls: 'bg-warn-500 text-ink' },
-  aguardando_analise: { label: 'Relatos aguardando análise', cls: 'bg-surface-3 text-white' },
+  alerta_analisado: { label: 'Alerta confirmado por moderador', cls: 'bg-risk-700 text-on-danger' },
+  analisado: { label: 'Relatos analisados por moderador', cls: 'bg-warn-500 text-on-accent' },
+  aguardando_analise: { label: 'Relatos aguardando análise', cls: 'bg-surface-3 text-fg' },
 };
 
 export function CommunityPage() {
@@ -73,8 +73,8 @@ export function CommunityPage() {
                 </strong>{' '}
                 — de {monthLabel(item.primeiroMes)} a {monthLabel(item.ultimoMes)}
               </p>
-              <p className="text-base text-slate-300">
-                <span className="font-bold text-white">Tipos relatados: </span>
+              <p className="text-base text-fg-muted">
+                <span className="font-bold text-fg">Tipos relatados: </span>
                 {item.categorias.join('; ')}
               </p>
             </li>

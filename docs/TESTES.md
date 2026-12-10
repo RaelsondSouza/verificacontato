@@ -34,6 +34,10 @@ Script que calcula a razão de contraste de todos os pares texto/fundo do tema e
 - menor contraste de texto: 5,62:1; botão principal (texto escuro sobre azul `#3b9eff`): 7,23:1;
 - botão vermelho: 4,83:1; borda dos campos: 4,51:1 sobre o fundo; foco amarelo: 12,09:1.
 
+Tema claro (botão no topo, escolha salva no navegador): fundo branco/`#f8fafc`, texto `#0f172a`. Todos os pares
+passam AA; menor contraste de texto 5,25:1; borda dos campos 4,55:1; contorno de foco azul-escuro 10,36:1 (o amarelo
+do tema escuro não teria contraste no fundo branco).
+
 Controle de tamanho do texto (A− / A+, 5 níveis, padrão 16px) e menu do celular (abre pelo botão, fecha com Esc e
 devolve o foco) têm testes automatizados próprios.
 

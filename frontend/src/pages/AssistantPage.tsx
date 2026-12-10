@@ -64,7 +64,7 @@ export function AssistantPage() {
   return (
     <div className="container-page space-y-6">
       <PageTitle title="Ajuda VerificaContato">Ajuda VerificaContato</PageTitle>
-      <p className="text-lg text-slate-300">
+      <p className="text-lg text-fg-muted">
         Recebeu uma ligação ou mensagem estranha? Escreva o que aconteceu e receba orientações em linguagem simples.
       </p>
       <Notice tone="warn" title="Nunca escreva aqui">
@@ -101,7 +101,7 @@ export function AssistantPage() {
                 key={i}
                 ref={i === messages.length - 1 ? lastRef : undefined}
                 className={`flex gap-3 rounded-2xl p-4 text-base ${
-                  m.role === 'user' ? 'ml-6 bg-brand-500 text-ink sm:ml-16' : 'mr-2 border-2 border-line bg-surface sm:mr-10'
+                  m.role === 'user' ? 'ml-6 bg-brand-500 text-on-accent sm:ml-16' : 'mr-2 border-2 border-line bg-surface sm:mr-10'
                 }`}
               >
                 {m.role === 'user' ? (
@@ -158,7 +158,7 @@ export function AssistantPage() {
         </div>
       </form>
 
-      <p className="text-base text-slate-300">{AI_DISCLAIMER}</p>
+      <p className="text-base text-fg-muted">{AI_DISCLAIMER}</p>
     </div>
   );
 }

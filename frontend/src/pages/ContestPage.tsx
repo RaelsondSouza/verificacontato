@@ -40,7 +40,7 @@ export function ContestPage() {
   return (
     <div className="container-page space-y-6">
       <PageTitle title="Pedir correção ou contestar">Pedir correção ou contestar</PageTitle>
-      <p className="text-lg text-slate-300">
+      <p className="text-lg text-fg-muted">
         Acha que um número foi relatado por engano, ou que uma informação oficial está errada? Explique aqui. A moderação vai
         analisar e registrar a decisão.
       </p>

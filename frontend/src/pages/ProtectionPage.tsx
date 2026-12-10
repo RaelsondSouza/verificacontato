@@ -71,7 +71,7 @@ export function ProtectionPage() {
   return (
     <div className="container-page space-y-8">
       <PageTitle title="Como se proteger de golpes">Como se proteger de golpes</PageTitle>
-      <p className="text-lg text-slate-300">
+      <p className="text-lg text-fg-muted">
         Golpistas usam pressa, medo e a confiança em nomes conhecidos. Conheça os golpes mais comuns. Os exemplos abaixo são
         fictícios.
       </p>
@@ -100,7 +100,7 @@ export function ProtectionPage() {
 
       {TOPICS.map((t) => (
         <section key={t.id} id={t.id} aria-labelledby={`${t.id}-t`} className="card scroll-mt-6 space-y-3">
-          <h2 id={`${t.id}-t`} className="text-xl font-bold text-white">
+          <h2 id={`${t.id}-t`} className="text-xl font-bold text-fg">
             {t.title}
           </h2>
           <p className="text-base">
@@ -119,7 +119,7 @@ export function ProtectionPage() {
       ))}
 
       <section className="card space-y-3 bg-brand-50">
-        <h2 className="text-xl font-bold text-white">Se você já caiu em um golpe</h2>
+        <h2 className="text-xl font-bold text-fg">Se você já caiu em um golpe</h2>
         <ol className="ml-6 list-decimal space-y-2 text-base">
           <li>Ligue imediatamente para o seu banco pelo número do verso do cartão.</li>
           <li>Troque suas senhas.</li>

@@ -2,7 +2,7 @@ import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './index.css';
-import { Layout } from './components/Layout';
+import { Layout, savedTheme } from './components/Layout';
 import { Spinner } from './components/ui';
 import { HomePage } from './pages/HomePage';
 import { ReportPage } from './pages/ReportPage';
@@ -10,6 +10,9 @@ import { CommunityPage } from './pages/CommunityPage';
 import { AssistantPage } from './pages/AssistantPage';
 import { ProtectionPage } from './pages/ProtectionPage';
 import { AboutPage, PrivacyPage, NotFoundPage } from './pages/InfoPages';
+
+// Aplica o tema salvo antes do primeiro desenho da página (evita piscar no tema errado).
+document.documentElement.dataset.tema = savedTheme();
 import { ContestPage } from './pages/ContestPage';
 
 // O painel administrativo é carregado à parte: o site público fica mais leve.

@@ -48,7 +48,7 @@ export default function AdminApp() {
             <Logo />
           </Link>
           <div className="flex items-center gap-3">
-            <span className="text-base text-slate-300">
+            <span className="text-base text-fg-muted">
               {me.email} ({me.papel === 'admin' ? 'administrador' : 'moderador'})
             </span>
             <LogoutButton onLogout={() => setMe(null)} />
@@ -70,7 +70,7 @@ export default function AdminApp() {
                   end={end}
                   className={({ isActive }) =>
                     `flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 font-bold no-underline ${
-                      isActive ? 'bg-brand-500 text-ink' : 'text-white hover:bg-brand-100'
+                      isActive ? 'bg-brand-500 text-on-accent' : 'text-fg hover:bg-brand-100'
                     }`
                   }
                 >
@@ -200,8 +200,8 @@ function Dashboard({ meta }: { meta: Meta }) {
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map((t) => (
           <li key={t.label} className="card p-4">
-            <p className="text-2xl font-bold text-white">{t.value}</p>
-            <p className="text-slate-300">{t.label}</p>
+            <p className="text-2xl font-bold text-fg">{t.value}</p>
+            <p className="text-fg-muted">{t.label}</p>
           </li>
         ))}
       </ul>

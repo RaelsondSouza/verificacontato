@@ -192,3 +192,20 @@ describe('Cabeçalho: tamanho do texto e menu', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+describe('Cabeçalho: tema claro e escuro', () => {
+  it('começa no tema escuro, alterna para o claro e guarda a escolha', async () => {
+    const { Layout } = await import('../../frontend/src/components/Layout');
+    localStorage.clear();
+    const user = userEvent.setup();
+    const { container } = wrap(<Layout />);
+    const html = document.documentElement;
+    expect(html.dataset.tema).toBe('escuro');
+    await user.click(screen.getByRole('button', { name: 'Mudar para o tema claro' }));
+    expect(html.dataset.tema).toBe('claro');
+    expect(localStorage.getItem('vc-tema')).toBe('claro');
+    await user.click(screen.getByRole('button', { name: 'Mudar para o tema escuro' }));
+    expect(html.dataset.tema).toBe('escuro');
+    await expectNoAxeViolations(container);
+  });
+});

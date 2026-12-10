@@ -19,7 +19,7 @@ export function PageTitle({ children, title, className = '' }: { children: React
     ref.current?.focus({ preventScroll: false });
   }, [title]);
   return (
-    <h1 ref={ref} tabIndex={-1} className={`${/\btext-\d?xl\b/.test(className) ? '' : 'text-2xl sm:text-3xl'} font-bold leading-tight text-white outline-none ${className}`}>
+    <h1 ref={ref} tabIndex={-1} className={`${/\btext-\d?xl\b/.test(className) ? '' : 'text-2xl sm:text-3xl'} font-bold leading-tight text-fg outline-none ${className}`}>
       {children}
     </h1>
   );
@@ -27,11 +27,11 @@ export function PageTitle({ children, title, className = '' }: { children: React
 
 type Tone = 'info' | 'ok' | 'warn' | 'risk' | 'neutral';
 const toneStyles: Record<Tone, string> = {
-  info: 'border-brand-500 bg-brand-50 text-white',
+  info: 'border-brand-500 bg-brand-50 text-fg',
   ok: 'border-ok-500 bg-ok-50 text-ok-300',
   warn: 'border-warn-500 bg-warn-50 text-warn-200',
   risk: 'border-risk-400 bg-risk-50 text-risk-300',
-  neutral: 'border-line-strong bg-surface-2 text-slate-100',
+  neutral: 'border-line-strong bg-surface-2 text-fg',
 };
 const toneIcons: Record<Tone, typeof Info> = {
   info: Info,
@@ -194,7 +194,7 @@ export function SelectField({
 
 export function Spinner({ label }: { label: string }) {
   return (
-    <p role="status" className="flex items-center gap-3 text-base text-slate-300">
+    <p role="status" className="flex items-center gap-3 text-base text-fg-muted">
       <span aria-hidden="true" className="h-6 w-6 animate-spin rounded-full border-4 border-brand-200 border-t-brand-400" />
       {label}
     </p>
@@ -215,7 +215,7 @@ export function EmergencySteps({ compact = false }: { compact?: boolean }) {
     <ol className={`space-y-3 ${compact ? 'text-base' : 'text-lg'}`}>
       {steps.map((s, i) => (
         <li key={s} className="flex gap-4">
-          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-risk-700 text-base font-bold text-white">
+          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-risk-700 text-base font-bold text-on-danger">
             {i + 1}
           </span>
           <span className="pt-1">{s}</span>

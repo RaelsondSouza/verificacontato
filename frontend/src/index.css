@@ -6,8 +6,9 @@
 @import "@fontsource/montserrat/800.css";
 
 /*
- * Tema escuro inspirado no visual do nuxt.com, com azul no lugar do verde.
- * Todas as combinações de texto/fundo foram conferidas para contraste WCAG 2.2 AA (ver docs/TESTES.md).
+ * Tema escuro (padrão) inspirado no visual do nuxt.com, com azul no lugar do verde, e tema claro opcional
+ * (botão no topo). As cores são variáveis: o tema claro só troca os valores (ver html[data-tema="claro"]).
+ * Todas as combinações de texto/fundo dos dois temas foram conferidas para contraste WCAG 2.2 AA (docs/TESTES.md).
  */
 @theme {
   --font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -19,6 +20,13 @@
   --color-surface-3: #1a2350;
   --color-line: #1f2a55;
   --color-line-strong: #6474b4;
+
+  /* Texto */
+  --color-fg: #f1f5f9;
+  --color-fg-muted: #cbd5e1;
+  --color-fg-subtle: #94a3b8;
+  --color-on-accent: #020420; /* texto sobre o azul/amarelo vivos: sempre escuro */
+  --color-on-danger: #ffffff; /* texto sobre o vermelho: sempre branco */
 
   /* Azul da marca (no lugar do verde #00DC82 do Nuxt) */
   --color-brand-50: #0b1a3f;
@@ -42,6 +50,39 @@
   --color-risk-800: #b91c1c;
 }
 
+/* Tema claro: fundo branco, texto escuro, mesmas cores de situação em tons escuros. */
+html[data-tema="claro"] {
+  color-scheme: light;
+  --color-ink: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f5f9;
+  --color-surface-3: #e2e8f0;
+  --color-line: #dbe3ee;
+  --color-line-strong: #64748b;
+  --color-fg: #0f172a;
+  --color-fg-muted: #334155;
+  --color-fg-subtle: #475569;
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #1e40af;
+  --color-brand-400: #1d4ed8;
+  --color-ok-50: #f0fdf4;
+  --color-ok-300: #166534;
+  --color-ok-500: #16a34a;
+  --color-warn-50: #fefce8;
+  --color-warn-200: #713f12;
+  --color-warn-500: #ca8a04;
+  --color-risk-50: #fef2f2;
+  --color-risk-300: #991b1b;
+  --color-risk-400: #b91c1c;
+}
+html[data-tema="claro"] body {
+  background-image: radial-gradient(ellipse 80% 420px at 50% -60px, rgb(59 158 255 / 0.18), transparent 70%);
+}
+html[data-tema="claro"] select, html[data-tema="claro"] input[type="date"] { color-scheme: light; }
+html[data-tema="claro"] :focus-visible { outline-color: #1e3a8a; }
+
 /*
  * Tamanho do texto: começa no tamanho normal (16px). A pessoa pode diminuir ou aumentar
  * pelos botões A− / A+ no topo; a escolha fica salva no navegador.
@@ -53,7 +94,7 @@ html[data-texto="maior"] { font-size: 125%; }
 html[data-texto="enorme"] { font-size: 143.75%; }
 
 body {
-  @apply bg-ink font-sans leading-relaxed text-slate-200 antialiased;
+  @apply bg-ink font-sans leading-relaxed text-fg antialiased;
   /* Brilho azul no topo, como o gradiente verde do nuxt.com */
   background-image: radial-gradient(ellipse 80% 420px at 50% -60px, rgb(59 158 255 / 0.28), transparent 70%);
   background-repeat: no-repeat;
@@ -67,14 +108,14 @@ body {
 }
 
 @utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-base font-semibold no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-60; }
-@utility btn-primary { @apply btn bg-brand-500 text-ink hover:bg-brand-400; }
-@utility btn-secondary { @apply btn border border-line-strong bg-surface text-white hover:bg-surface-2; }
-@utility btn-danger { @apply btn bg-risk-700 text-white hover:bg-risk-800; }
+@utility btn-primary { @apply btn bg-brand-500 text-on-accent hover:brightness-110; }
+@utility btn-secondary { @apply btn border border-line-strong bg-surface text-fg hover:bg-surface-2; }
+@utility btn-danger { @apply btn bg-risk-700 text-on-danger hover:bg-risk-800; }
 @utility btn-ghost { @apply btn px-4 text-base text-brand-300 underline hover:bg-surface-2; }
-@utility input { @apply block w-full min-h-12 rounded-lg border border-line-strong bg-ink px-4 py-2.5 text-lg text-white placeholder:text-slate-400 focus:border-brand-400; }
+@utility input { @apply block w-full min-h-12 rounded-lg border border-line-strong bg-ink px-4 py-2.5 text-lg text-fg placeholder:text-fg-subtle focus:border-brand-400; }
 @utility input-error { @apply border-2 border-risk-400 bg-risk-50; }
-@utility label { @apply mb-1.5 block text-base font-semibold text-white; }
-@utility hint { @apply mb-2 block text-sm text-slate-300; }
+@utility label { @apply mb-1.5 block text-base font-semibold text-fg; }
+@utility hint { @apply mb-2 block text-sm text-fg-muted; }
 @utility card { @apply rounded-xl border border-line bg-surface p-5 sm:p-7; }
 @utility link { @apply font-semibold text-brand-400 underline underline-offset-4 hover:text-brand-300; }
 @utility container-page { @apply mx-auto w-full max-w-3xl px-4 sm:px-6; }

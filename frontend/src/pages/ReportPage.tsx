@@ -107,7 +107,7 @@ export function ReportPage() {
   return (
     <div className="container-page space-y-6">
       <PageTitle title="Denunciar número suspeito">Denunciar número suspeito</PageTitle>
-      <p className="text-lg text-slate-300">
+      <p className="text-lg text-fg-muted">
         Conte qual número tentou aplicar um golpe. Seu relato ajuda outras pessoas. Não é preciso se cadastrar.
       </p>
       <Notice tone="info" title="Para sua segurança">
@@ -189,7 +189,7 @@ export function ReportPage() {
             onChange={(e) => setDescription(e.target.value)}
             aria-describedby={`${descId}-hint ${descId}-count`}
           />
-          <p id={`${descId}-count`} className="mt-1 text-base text-slate-300">
+          <p id={`${descId}-count`} className="mt-1 text-base text-fg-muted">
             {description.length} de 600 caracteres
           </p>
         </div>
@@ -205,7 +205,7 @@ export function ReportPage() {
           <Send aria-hidden="true" className="h-6 w-6" />
           {sending ? 'Enviando…' : 'Enviar denúncia'}
         </button>
-        <p className="text-base text-slate-300">
+        <p className="text-base text-fg-muted">
           Ao enviar, você declara que o relato é verdadeiro. Relatos falsos ou ofensivos são removidos.{' '}
           <Link to="/privacidade" className="link">
             Como tratamos os dados

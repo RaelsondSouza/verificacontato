@@ -17,7 +17,7 @@ export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
       <LogoMark />
-      <span className="text-lg font-bold tracking-tight text-white sm:text-xl">
+      <span className="text-lg font-bold tracking-tight text-fg sm:text-xl">
         Verifica<span className="text-brand-400">Contato</span>
       </span>
     </span>

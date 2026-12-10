@@ -76,14 +76,14 @@ export function HomePage() {
         <PageTitle title="Consultar número" className="text-3xl tracking-tight sm:text-4xl">
           Antes de confiar, <span className="text-brand-400">verifique.</span>
         </PageTitle>
-        <p className="text-lg text-slate-300">
+        <p className="text-lg text-fg-muted">
           Sua segurança começa com um número. Recebeu uma ligação ou mensagem de alguém dizendo ser do banco, de uma empresa
           ou do governo? Digite o número abaixo e veja se ele está nas listas oficiais e se outras pessoas relataram golpes.
         </p>
       </section>
 
       <form onSubmit={onSubmit} noValidate className="card space-y-6 shadow-[0_0_60px_-20px_rgb(59_158_255/0.45)]" aria-labelledby="form-consulta">
-        <h2 id="form-consulta" className="text-xl font-bold text-white">
+        <h2 id="form-consulta" className="text-xl font-bold text-fg">
           Consultar um número
         </h2>
         <PhoneField
@@ -123,7 +123,7 @@ export function HomePage() {
           )}
         </div>
         {loading && <Spinner label="Consultando as fontes oficiais e os relatos…" />}
-        <p className="text-base text-slate-300">
+        <p className="text-base text-fg-muted">
           Não guardamos os números que você consulta. Nunca pedimos CPF, senha ou dados bancários.
         </p>
       </form>
@@ -138,20 +138,20 @@ export function HomePage() {
           <Flag aria-hidden="true" className="h-10 w-10 shrink-0 text-risk-400" />
           <span>
             <span className="block text-xl font-bold text-risk-300">Denunciar número suspeito</span>
-            <span className="text-base text-slate-300">Avise outras pessoas sobre um número que tentou aplicar um golpe.</span>
+            <span className="text-base text-fg-muted">Avise outras pessoas sobre um número que tentou aplicar um golpe.</span>
           </span>
         </Link>
         <Link to="/ajuda" className="card flex items-start gap-4 no-underline hover:border-brand-500">
           <MessageCircle aria-hidden="true" className="h-10 w-10 shrink-0 text-brand-400" />
           <span>
-            <span className="block text-xl font-bold text-white">Ajuda VerificaContato</span>
-            <span className="text-base text-slate-300">Tire dúvidas sobre ligações e mensagens suspeitas, com linguagem simples.</span>
+            <span className="block text-xl font-bold text-fg">Ajuda VerificaContato</span>
+            <span className="text-base text-fg-muted">Tire dúvidas sobre ligações e mensagens suspeitas, com linguagem simples.</span>
           </span>
         </Link>
       </section>
 
       <section aria-labelledby="dicas" className="space-y-4">
-        <h2 id="dicas" className="text-2xl font-bold text-white">
+        <h2 id="dicas" className="text-2xl font-bold text-fg">
           3 regras que protegem você
         </h2>
         <ul className="grid gap-4 sm:grid-cols-3">
@@ -163,7 +163,7 @@ export function HomePage() {
             <li key={t} className="card space-y-2">
               <Icon aria-hidden="true" className="h-10 w-10 text-brand-400" />
               <p className="text-lg font-bold">{t}</p>
-              <p className="text-base text-slate-300">{d}</p>
+              <p className="text-base text-fg-muted">{d}</p>
             </li>
           ))}
         </ul>

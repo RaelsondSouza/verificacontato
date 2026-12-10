@@ -6,7 +6,7 @@ import type { Me, Meta } from './AdminApp';
 
 const smallInput = 'block w-full min-h-11 rounded-lg border-2 border-line-strong bg-surface px-3 py-2 text-base';
 const smallBtn = 'inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 font-bold disabled:opacity-60';
-const primary = `${smallBtn} bg-brand-500 text-ink hover:bg-brand-400`;
+const primary = `${smallBtn} bg-brand-500 text-on-accent hover:brightness-110`;
 const secondary = `${smallBtn} border-2 border-brand-500 bg-surface text-brand-300 hover:bg-brand-50`;
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -111,7 +111,7 @@ export function ReportsSection({ meta }: { meta: Meta }) {
               {data.itens.map((r) => (
                 <tr key={r.id} className="border-t border-line">
                   <td className="p-2">{r.id}</td>
-                  <td className="p-2 whitespace-nowrap">{r.telefone} <span className="text-slate-400">({r.totalNumero})</span></td>
+                  <td className="p-2 whitespace-nowrap">{r.telefone} <span className="text-fg-subtle">({r.totalNumero})</span></td>
                   <td className="p-2">{meta.categorias[r.categoria]}</td>
                   <td className="p-2">{r.canal}</td>
                   <td className="p-2 whitespace-nowrap">{dateTimeLabel(r.criadoEm)}</td>
@@ -214,7 +214,7 @@ function ReportDetail({ id, meta, onBack }: { id: number; meta: Meta; onBack: ()
           <Sparkles aria-hidden="true" className="h-5 w-5" />
           {aiLoading ? 'Analisando…' : ai ? 'Analisar novamente com IA' : 'Analisar com IA'}
         </button>
-        {!meta.iaConfigurada && <p className="text-slate-300">IA não configurada.</p>}
+        {!meta.iaConfigurada && <p className="text-fg-muted">IA não configurada.</p>}
       </section>
 
       <form onSubmit={moderate} className="card space-y-3 p-4">
@@ -319,7 +319,7 @@ export function AlertsSection() {
               <p><strong>Natureza:</strong> {a.natureza}</p>
               <p><strong>Justificativa:</strong> {a.justificativa}</p>
               <p><strong>Origem:</strong> {a.origem}</p>
-              <p className="text-slate-300">Analisado em {dateTimeLabel(a.dataAnalise)} por {a.moderador ?? '—'}</p>
+              <p className="text-fg-muted">Analisado em {dateTimeLabel(a.dataAnalise)} por {a.moderador ?? '—'}</p>
               <button className={secondary} onClick={() => toggle(a)}>{a.status === 'ativo' ? 'Encerrar alerta' : 'Reativar alerta'}</button>
             </li>
           ))}
@@ -457,7 +457,7 @@ export function OfficialSection({ meta, me }: { meta: Meta; me: Me }) {
                     <li key={c.digitos} className="flex flex-wrap items-center gap-3 rounded-lg border border-line p-2">
                       <span className="font-bold">{c.telefone}</span>
                       <span>{c.tipoContato || 'tipo não identificado'}</span>
-                      {c.descricao && <span className="text-slate-300">{c.descricao}</span>}
+                      {c.descricao && <span className="text-fg-muted">{c.descricao}</span>}
                       {c.jaCadastrado ? (
                         <span className="text-ok-300">já cadastrado</span>
                       ) : (
@@ -496,7 +496,7 @@ export function OfficialSection({ meta, me }: { meta: Meta; me: Me }) {
                     <td className="p-2 whitespace-nowrap">{p.telefone}</td>
                     <td className="p-2">{p.tipoContato}</td>
                     <td className="p-2 break-all"><a className="link" href={p.fonte} target="_blank" rel="noopener noreferrer">{p.fonte}</a></td>
-                    <td className="p-2 whitespace-nowrap">{dateLabel(p.dataConsultaFonte)}<br /><span className="text-slate-400">por {p.validadoPor}</span></td>
+                    <td className="p-2 whitespace-nowrap">{dateLabel(p.dataConsultaFonte)}<br /><span className="text-fg-subtle">por {p.validadoPor}</span></td>
                     <td className="p-2">{meta.statusTelefone[p.status]}</td>
                     {isAdmin && (
                       <td className="p-2">
@@ -549,7 +549,7 @@ export function OfficialSection({ meta, me }: { meta: Meta; me: Me }) {
             {insts.map((i) => (
               <li key={i.id} className="card p-3">
                 <p className="font-bold">{i.nome} {!i.ativo && <span className="text-risk-300">(inativa)</span>}</p>
-                <p className="text-slate-300">{meta.categoriasInstituicao[i.categoria]} — {i.telefones} telefone(s) verificado(s)</p>
+                <p className="text-fg-muted">{meta.categoriasInstituicao[i.categoria]} — {i.telefones} telefone(s) verificado(s)</p>
                 {i.site && <p className="break-all text-sm">{i.site}</p>}
                 {isAdmin && (
                   <button className={`${secondary} mt-2`} onClick={() => void run(() => api(`/admin/institutions/${i.id}`, { method: 'PUT', body: { ativo: !i.ativo } }), 'Instituição atualizada.')}>
@@ -587,7 +587,7 @@ export function ContestationsSection({ meta }: { meta: Meta }) {
               <li key={c.id} className="card space-y-2 p-4">
                 <p className="text-base font-bold">#{c.id} — {c.telefone} — {meta.statusContestacao[c.status]}</p>
                 <p className="whitespace-pre-line">{c.mensagem}</p>
-                <p className="text-slate-300">Recebido em {dateTimeLabel(c.criadoEm)}{c.email && ` — resposta para ${c.email}`}</p>
+                <p className="text-fg-muted">Recebido em {dateTimeLabel(c.criadoEm)}{c.email && ` — resposta para ${c.email}`}</p>
                 {c.resolucao && <p><strong>Resolução:</strong> {c.resolucao} ({c.resolvidoPor})</p>}
                 <form
                   className="grid gap-2 sm:grid-cols-[200px_1fr_auto]"
@@ -610,7 +610,7 @@ export function ContestationsSection({ meta }: { meta: Meta }) {
                   <input aria-label="Justificativa da decisão" className={smallInput} required minLength={5} placeholder="Justificativa da decisão" value={d.resolucao} onChange={(e) => setDrafts({ ...drafts, [c.id]: { ...d, resolucao: e.target.value } })} />
                   <button className={primary} type="submit">Salvar</button>
                 </form>
-                <p className="text-sm text-slate-400">Se procedente, ajuste as denúncias (ocultar/rejeitar) ou o alerta do número na seção correspondente.</p>
+                <p className="text-sm text-fg-subtle">Se procedente, ajuste as denúncias (ocultar/rejeitar) ou o alerta do número na seção correspondente.</p>
               </li>
             );
           })}
