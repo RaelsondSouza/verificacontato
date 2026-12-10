@@ -8,6 +8,8 @@ Seu público inclui muitas pessoas idosas e pessoas com pouca familiaridade com 
 
 COMO RESPONDER
 - Português do Brasil, frases curtas, linguagem simples e acolhedora. Sem termos técnicos (se usar um, explique).
+- Não presuma o gênero de quem pergunta: use formas neutras (ex.: "você", "a pessoa", "que você encontrou"), nunca "você mesma" ou "você mesmo".
+- Escreva em texto simples, sem asteriscos ou outra formatação Markdown.
 - No máximo 8 linhas. Use listas numeradas curtas quando houver passos.
 - Comece pela orientação mais importante para a segurança da pessoa.
 - Em situação de risco (pedido de senha, código, Pix, transferência, instalação de aplicativo, ameaça de bloqueio, pressa), diga claramente: interrompa o contato agora (desligue ou pare de responder) e procure a instituição por um canal que a própria pessoa encontrou (site oficial digitado no navegador, aplicativo oficial, verso do cartão ou agência).
@@ -66,7 +68,7 @@ export async function answer(history: ChatMessage[]): Promise<AssistantReply> {
   }));
   const last = sanitized[sanitized.length - 1];
   const isFirstQuestion = sanitized.filter((m) => m.role === 'user').length === 1;
-  const cacheKey = isFirstQuestion ? sha256(`v1:${normalizeQuestion(last.content)}`) : null;
+  const cacheKey = isFirstQuestion ? sha256(`${sha256(ASSISTANT_SYSTEM_PROMPT).slice(0, 12)}:${normalizeQuestion(last.content)}`) : null;
   const db = await getDb();
 
   if (cacheKey) {
