@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Verificação de tipos
+        run: npm run typecheck
+      - name: Testes automatizados (backend + interface + acessibilidade)
+        run: npm test
+      - name: Build do frontend
+        run: npm run build
+      - name: Verifica se não há segredos versionados
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$'; then echo "Arquivo .env versionado!"; exit 1; fi
+          if git grep -nE 'AIza[0-9A-Za-z_-]{35}|postgres(ql)?://[^ :]+:[^@ ]+@' -- ':!*.md' ':!.env.example'; then echo "Possível credencial no código!"; exit 1; fi
