@@ -116,7 +116,7 @@ function NavItems({ vertical, onNavigate }: { vertical?: boolean; onNavigate?: (
             onClick={onNavigate}
             className={({ isActive }) =>
               `flex items-center gap-2 whitespace-nowrap rounded-lg font-medium no-underline transition-colors ${
-                vertical ? 'min-h-14 px-4 text-lg' : 'min-h-11 px-3 text-sm'
+                vertical ? 'min-h-14 px-4 text-lg' : 'min-h-11 px-2.5 text-sm 2xl:px-3'
               } ${isActive ? 'bg-brand-50 text-brand-400 ring-1 ring-brand-200' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'}`
             }
           >
@@ -160,13 +160,13 @@ export function Layout() {
       </a>
 
       <header className="sticky top-0 z-40 border-b border-line bg-ink/90 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap sm:px-6">
+        <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap sm:px-6 xl:gap-x-5 2xl:gap-x-10 2xl:px-10">
           <Link to="/" className="shrink-0 rounded-lg no-underline" aria-label="VerificaContato — página inicial">
             <Logo />
           </Link>
 
           {/* Menu em linha nas telas grandes */}
-          <nav aria-label="Menu principal" className="nav-inline hidden xl:block">
+          <nav aria-label="Menu principal" className="nav-inline hidden xl:mx-auto xl:block">
             <ul className="flex items-center gap-1">
               <NavItems />
             </ul>
