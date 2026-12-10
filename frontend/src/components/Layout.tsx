@@ -160,7 +160,7 @@ export function Layout() {
       </a>
 
       <header className="sticky top-0 z-40 border-b border-line bg-ink/90 backdrop-blur">
-        <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap sm:px-6 xl:gap-x-5 2xl:gap-x-10 2xl:px-10">
+        <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap sm:px-6 xl:gap-x-5 xl:px-[clamp(1.5rem,calc(15vw-10.5rem),3rem)] 2xl:gap-x-10">
           <Link to="/" className="shrink-0 rounded-lg no-underline" aria-label="VerificaContato — página inicial">
             <Logo />
           </Link>
