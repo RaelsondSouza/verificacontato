@@ -48,11 +48,25 @@ Servidor local (`npm start`, PGlite), navegador real:
 - Tela de celular (375×812): layout legível, menu móvel, botões grandes.
 - Navegação por teclado: link "Pular para o conteúdo", foco visível.
 
-## 5. O que NÃO foi testado
+## 5. Testes no site publicado (https://verificacontato.vercel.app)
 
-- Chamadas reais à Gemini API (nenhuma chave configurada). O caminho com IA foi
-  testado com gerador simulado.
-- Ambiente publicado (Vercel + Neon): a publicação ainda não foi feita.
+Executados em 10/12/2026 após o deploy na Vercel (região gru1) com banco Neon:
+
+- `GET /api/health` → `{"ok":true,"banco":true,"ia":"configurada"}` (migrations aplicadas no Neon).
+- Página inicial carrega; consulta de 0800 729 0722 pela interface → resultado A (Banco do Brasil, SAC, fonte e
+  data). Consulta de 4004-0001 pela API → Banco do Brasil.
+- Rota de página inexistente → página "Página não encontrada"; rota da SPA (`/como-se-proteger`) → 200.
+- Segurança: POST sem cabeçalho anti-CSRF → 403; `/api/admin/stats` sem login → 401; cabeçalhos CSP, HSTS e
+  X-Frame-Options presentes.
+- Assistente com **Gemini real** (pela API e pela interface): respostas em linguagem simples, sem pedir dados, com
+  orientação de interromper o contato. Ajustes feitos a partir do teste: linguagem neutra em gênero, sem presumir
+  que a pessoa já passou dados, cache vinculado à versão do prompt.
+- Console do navegador sem erros.
+
+## 6. O que NÃO foi testado
+
+- Login no painel administrativo do site publicado (depende das variáveis
+  `ADMIN_BOOTSTRAP_EMAIL` e `ADMIN_BOOTSTRAP_PASSWORD`, definidas pelo responsável).
 - Fluxo de contestação, papéis administrativos (moderador/admin) e rotina de
   limpeza (`/api/cron/cleanup`): implementados, sem teste automatizado próprio.
 - Leitores de tela reais (NVDA, TalkBack, VoiceOver): só a verificação
