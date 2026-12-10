@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+
+@theme {
+  --font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-ok-50: #f0fdf4;
+  --color-ok-700: #15803d;
+  --color-ok-800: #166534;
+  --color-warn-50: #fefce8;
+  --color-warn-500: #ca8a04;
+  --color-warn-900: #713f12;
+  --color-risk-50: #fef2f2;
+  --color-risk-700: #b91c1c;
+  --color-risk-800: #991b1b;
+}
+
+/* Base: texto grande por padrão (20px) e opção de texto ainda maior. */
+html { font-size: 125%; -webkit-text-size-adjust: 100%; }
+html[data-texto="grande"] { font-size: 143.75%; }
+body { @apply bg-white text-slate-900 font-sans leading-relaxed antialiased; }
+
+/* Foco sempre visível e forte para quem navega pelo teclado. */
+:focus-visible { outline: 4px solid #f59e0b; outline-offset: 3px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+@utility btn { @apply inline-flex min-h-14 items-center justify-center gap-3 rounded-xl px-6 py-3 text-lg font-bold no-underline transition-colors disabled:cursor-not-allowed disabled:opacity-60; }
+@utility btn-primary { @apply btn bg-brand-700 text-white hover:bg-brand-800; }
+@utility btn-secondary { @apply btn border-2 border-brand-700 bg-white text-brand-800 hover:bg-brand-50; }
+@utility btn-danger { @apply btn bg-risk-700 text-white hover:bg-risk-800; }
+@utility btn-ghost { @apply btn min-h-12 px-4 text-base text-brand-800 underline hover:bg-brand-50; }
+@utility input { @apply block w-full min-h-14 rounded-xl border-2 border-slate-500 bg-white px-4 py-3 text-xl text-slate-900 placeholder:text-slate-500 focus:border-brand-700; }
+@utility input-error { @apply border-risk-700 bg-risk-50; }
+@utility label { @apply mb-2 block text-lg font-bold text-slate-900; }
+@utility hint { @apply mb-2 block text-base text-slate-700; }
+@utility card { @apply rounded-2xl border-2 border-slate-200 bg-white p-5 sm:p-7; }
+@utility link { @apply font-bold text-brand-800 underline underline-offset-4 hover:text-brand-900; }
+@utility container-page { @apply mx-auto w-full max-w-3xl px-4 sm:px-6; }
+@utility container-wide { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }

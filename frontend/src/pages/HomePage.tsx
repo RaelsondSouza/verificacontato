@@ -1,0 +1,172 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { Flag, KeyRound, MessageCircle, PhoneOff, Search, Smartphone, Banknote } from 'lucide-react';
+import { focusFirstError, ErrorSummary, PageTitle, PhoneField, SelectField, Spinner } from '../components/ui';
+import { LookupResultView } from '../components/LookupResultView';
+import { api, ApiError, type Institution, type LookupResult } from '../lib/api';
+import { PHONE_ERROR_MESSAGES, parsePhone } from '../../../shared/phone';
+
+export function HomePage() {
+  const [phone, setPhone] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [institutionId, setInstitutionId] = useState('');
+  const [institutions, setInstitutions] = useState<Institution[]>([]);
+  const [errors, setErrors] = useState<{ phone?: string; confirm?: string; form?: string }>({});
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<LookupResult | null>(null);
+  const resultRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    api<Institution[]>('/institutions')
+      .then(setInstitutions)
+      .catch(() => setInstitutions([]));
+  }, []);
+
+  useEffect(() => {
+    if (result) resultRef.current?.focus();
+  }, [result]);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    const next: typeof errors = {};
+    const a = parsePhone(phone);
+    if (!a.ok) next.phone = PHONE_ERROR_MESSAGES[a.error];
+    const b = parsePhone(confirm);
+    if (!confirm) next.confirm = 'Digite o número novamente para confirmar.';
+    else if (a.ok && (!b.ok || b.phone.digits !== a.phone.digits))
+      next.confirm = 'Os dois números estão diferentes. Confira e digite o mesmo número nos dois campos.';
+    setErrors(next);
+    if (next.phone || next.confirm) {
+      setResult(null);
+      focusFirstError();
+      return;
+    }
+    setLoading(true);
+    setResult(null);
+    try {
+      const r = await api<LookupResult>('/lookup', {
+        body: { telefone: phone, confirmacao: confirm, instituicaoId: institutionId ? Number(institutionId) : null },
+      });
+      setResult(r);
+    } catch (err) {
+      const apiErr = err as ApiError;
+      if (apiErr.field === 'telefone') setErrors({ phone: apiErr.message });
+      else if (apiErr.field === 'confirmacao') setErrors({ confirm: apiErr.message });
+      else setErrors({ form: apiErr.message });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function clear() {
+    setPhone('');
+    setConfirm('');
+    setInstitutionId('');
+    setResult(null);
+    setErrors({});
+  }
+
+  return (
+    <div className="container-page space-y-10">
+      <section className="space-y-4">
+        <PageTitle title="Consultar número">Antes de confiar, verifique.</PageTitle>
+        <p className="text-2xl text-slate-800">Sua segurança começa com um número.</p>
+        <p className="text-xl text-slate-700">
+          Recebeu uma ligação ou mensagem de alguém dizendo ser do banco, de uma empresa ou do governo? Digite o número abaixo
+          e veja se ele está nas listas oficiais e se outras pessoas relataram golpes.
+        </p>
+      </section>
+
+      <form onSubmit={onSubmit} noValidate className="card space-y-6 border-brand-200 bg-brand-50/40 shadow-sm" aria-labelledby="form-consulta">
+        <h2 id="form-consulta" className="text-2xl font-bold text-brand-900">
+          Consultar um número
+        </h2>
+        <PhoneField
+          name="telefone"
+          label="Digite o número de telefone que entrou em contato com você."
+          hint="Com DDD. Exemplos: (11) 98765-4321, 0800 123 4567 ou 4004-0001."
+          value={phone}
+          onChange={setPhone}
+          error={errors.phone}
+        />
+        <PhoneField
+          name="confirmacao"
+          label="Digite novamente o mesmo número para confirmar."
+          hint="Isso evita erros de digitação."
+          value={confirm}
+          onChange={setConfirm}
+          error={errors.confirm}
+        />
+        <SelectField
+          label="De qual instituição a pessoa disse ser? (opcional)"
+          hint="Se não souber, pode deixar em branco."
+          value={institutionId}
+          onChange={setInstitutionId}
+          placeholder="Não sei / Não quero informar"
+          options={institutions.map((i) => ({ value: String(i.id), label: i.nome }))}
+        />
+        <ErrorSummary message={errors.form ?? null} />
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <button type="submit" className="btn-primary w-full text-xl sm:w-auto" disabled={loading}>
+            <Search aria-hidden="true" className="h-7 w-7" />
+            {loading ? 'Consultando…' : 'Verificar número'}
+          </button>
+          {(phone || confirm || result) && (
+            <button type="button" className="btn-ghost" onClick={clear}>
+              Limpar e consultar outro número
+            </button>
+          )}
+        </div>
+        {loading && <Spinner label="Consultando as fontes oficiais e os relatos…" />}
+        <p className="text-base text-slate-700">
+          Não guardamos os números que você consulta. Nunca pedimos CPF, senha ou dados bancários.
+        </p>
+      </form>
+
+      <div aria-live="polite">{result && <LookupResultView ref={resultRef} result={result} />}</div>
+
+      <section aria-labelledby="acoes" className="grid gap-4 sm:grid-cols-2">
+        <h2 id="acoes" className="sr-only">
+          Outras ações
+        </h2>
+        <Link to="/denunciar" className="card flex items-start gap-4 no-underline hover:border-risk-700">
+          <Flag aria-hidden="true" className="h-10 w-10 shrink-0 text-risk-700" />
+          <span>
+            <span className="block text-2xl font-bold text-risk-800">Denunciar número suspeito</span>
+            <span className="text-lg text-slate-700">Avise outras pessoas sobre um número que tentou aplicar um golpe.</span>
+          </span>
+        </Link>
+        <Link to="/ajuda" className="card flex items-start gap-4 no-underline hover:border-brand-700">
+          <MessageCircle aria-hidden="true" className="h-10 w-10 shrink-0 text-brand-700" />
+          <span>
+            <span className="block text-2xl font-bold text-brand-900">Ajuda VerificaContato</span>
+            <span className="text-lg text-slate-700">Tire dúvidas sobre ligações e mensagens suspeitas, com linguagem simples.</span>
+          </span>
+        </Link>
+      </section>
+
+      <section aria-labelledby="dicas" className="space-y-4">
+        <h2 id="dicas" className="text-3xl font-bold text-brand-900">
+          3 regras que protegem você
+        </h2>
+        <ul className="grid gap-4 sm:grid-cols-3">
+          {[
+            { icon: KeyRound, t: 'Senha e código são só seus', d: 'Banco nenhum pede senha ou código do SMS por telefone.' },
+            { icon: Banknote, t: 'Pressa é sinal de golpe', d: 'Não faça Pix ou transferência porque alguém mandou.' },
+            { icon: PhoneOff, t: 'Na dúvida, desligue', d: 'Ligue você mesmo para o número do verso do cartão.' },
+          ].map(({ icon: Icon, t, d }) => (
+            <li key={t} className="card space-y-2">
+              <Icon aria-hidden="true" className="h-10 w-10 text-brand-700" />
+              <p className="text-xl font-bold">{t}</p>
+              <p className="text-lg text-slate-700">{d}</p>
+            </li>
+          ))}
+        </ul>
+        <Link to="/protecao" className="btn-secondary">
+          <Smartphone aria-hidden="true" className="h-6 w-6" />
+          Ver todas as orientações contra golpes
+        </Link>
+      </section>
+    </div>
+  );
+}
