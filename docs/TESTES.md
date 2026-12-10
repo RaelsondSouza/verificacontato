@@ -55,7 +55,7 @@ Executados em 10/12/2026 após o deploy na Vercel (região gru1) com banco Neon:
 - `GET /api/health` → `{"ok":true,"banco":true,"ia":"configurada"}` (migrations aplicadas no Neon).
 - Página inicial carrega; consulta de 0800 729 0722 pela interface → resultado A (Banco do Brasil, SAC, fonte e
   data). Consulta de 4004-0001 pela API → Banco do Brasil.
-- Rota de página inexistente → página "Página não encontrada"; rota da SPA (`/como-se-proteger`) → 200.
+- Rota de página inexistente → página "Página não encontrada"; acesso direto a `/protecao` e `/ajuda` → 200 (página carregada).
 - Segurança: POST sem cabeçalho anti-CSRF → 403; `/api/admin/stats` sem login → 401; cabeçalhos CSP, HSTS e
   X-Frame-Options presentes.
 - Assistente com **Gemini real** (pela API e pela interface): respostas em linguagem simples, sem pedir dados, com
