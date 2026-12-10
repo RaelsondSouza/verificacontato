@@ -17,7 +17,10 @@ export interface Db extends Queryable {
 }
 
 /** PostgreSQL real (produção: Neon/Supabase/qualquer Postgres). */
-function createPgDb(connectionString: string): Db {
+function createPgDb(rawConnectionString: string): Db {
+  // O pg trata sslmode=require/prefer/verify-ca como verify-full (verifica o certificado) e avisa que isso mudará.
+  // Deixamos explícito o comportamento mais seguro, que é o atual.
+  const connectionString = rawConnectionString.replace(/sslmode=(require|prefer|verify-ca)\b/, 'sslmode=verify-full');
   const pool = new pg.Pool({
     connectionString,
     max: config.isVercel ? 3 : 10,
