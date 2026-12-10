@@ -61,12 +61,14 @@ Executados em 10/12/2026 após o deploy na Vercel (região gru1) com banco Neon:
 - Assistente com **Gemini real** (pela API e pela interface): respostas em linguagem simples, sem pedir dados, com
   orientação de interromper o contato. Ajustes feitos a partir do teste: linguagem neutra em gênero, sem presumir
   que a pessoa já passou dados, cache vinculado à versão do prompt.
+- Denúncia de teste pela interface (número fictício, descrição marcada como TESTE) → protocolo VC-000001. Consulta
+  do número → resultado C (1 relato aguardando análise, sem expor a descrição). Lista pública da comunidade continua
+  vazia (relato de uma só origem, não analisado), como previsto.
+- Login no painel administrativo com as credenciais definidas na Vercel → acesso confirmado pelo responsável.
 - Console do navegador sem erros.
 
 ## 6. O que NÃO foi testado
 
-- Login no painel administrativo do site publicado (depende das variáveis
-  `ADMIN_BOOTSTRAP_EMAIL` e `ADMIN_BOOTSTRAP_PASSWORD`, definidas pelo responsável).
 - Fluxo de contestação, papéis administrativos (moderador/admin) e rotina de
   limpeza (`/api/cron/cleanup`): implementados, sem teste automatizado próprio.
 - Leitores de tela reais (NVDA, TalkBack, VoiceOver): só a verificação
