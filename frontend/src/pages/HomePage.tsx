@@ -82,7 +82,7 @@ export function HomePage() {
         </p>
       </section>
 
-      <form onSubmit={onSubmit} noValidate className="card space-y-6 shadow-[0_0_60px_-20px_rgb(59_158_255/0.45)]" aria-labelledby="form-consulta">
+      <form onSubmit={onSubmit} noValidate className="card space-y-6 shadow-[0_0_60px_-20px_rgb(33_183_154/0.35)]" aria-labelledby="form-consulta">
         <h2 id="form-consulta" className="text-xl font-bold text-fg">
           Consultar um número
         </h2>

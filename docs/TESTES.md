@@ -26,20 +26,21 @@ cores). O contraste foi verificado à parte (seção 3).
 - `npm run build` (Vite): concluído; JS principal ~323 kB (~102 kB gzip), painel
   administrativo em bloco separado carregado sob demanda.
 
-## 3. Contraste (WCAG 2.2 AA) — tema escuro
+## 3. Contraste (WCAG 2.2 AA) — cores da logo, temas escuro e claro
 
-Script que calcula a razão de contraste de todos os pares texto/fundo do tema escuro (fundo `#020420`, cartões
-`#0a0f2e`/`#10173d`, faixas de situação verde/amarela/vermelha). Todos passam AA:
+Paleta derivada da logo oficial (marinho `#172D47`, cinza-azulado `#374B62`, verde-água `#21B79A`). Script que
+calcula a razão de contraste de todos os pares texto/fundo dos dois temas, incluindo as faixas de situação
+verde/amarela/vermelha. Todos passam AA:
 
-- menor contraste de texto: 5,62:1; botão principal (texto escuro sobre azul `#3b9eff`): 7,23:1;
-- botão vermelho: 4,83:1; borda dos campos: 4,51:1 sobre o fundo; foco amarelo: 12,09:1.
+- tema escuro: menor contraste de texto 4,63:1; botão principal (texto escuro sobre `#21B79A`) 7,19:1; borda dos
+  campos 4,25:1; foco amarelo 10,89:1;
+- tema claro: menor contraste de texto 4,61:1; borda dos campos 4,76:1; foco marinho 13,97:1.
 
-Tema claro (botão no topo, escolha salva no navegador): fundo branco/`#f8fafc`, texto `#0f172a`. Todos os pares
-passam AA; menor contraste de texto 5,25:1; borda dos campos 4,55:1; contorno de foco azul-escuro 10,36:1 (o amarelo
-do tema escuro não teria contraste no fundo branco).
+O fundo animado (manchas de luz e grade fraca) fica atrás do conteúdo, não muda o contraste dos cartões e é
+desligado quando o sistema pede "reduzir movimento".
 
-Controle de tamanho do texto (A− / A+, 5 níveis, padrão 16px) e menu do celular (abre pelo botão, fecha com Esc e
-devolve o foco) têm testes automatizados próprios.
+Controle de tamanho do texto (A− / A+, 5 níveis, padrão 16px), botão de tema e menu do celular (abre pelo botão,
+fecha com Esc e devolve o foco) têm testes automatizados próprios.
 
 ## 4. Testes manuais na aplicação local (navegador)
 
