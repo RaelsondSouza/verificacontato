@@ -78,7 +78,7 @@ export function HomePage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-12 px-4 sm:px-6 xl:px-8">
+    <div className="container-page space-y-12">
       {/*
         Computador (lg+): texto de apresentação e atalhos à esquerda, formulário à direita.
         Celular/tablet: uma coluna, na ordem apresentação → formulário → atalhos.

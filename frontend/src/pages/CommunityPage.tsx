@@ -32,7 +32,8 @@ export function CommunityPage() {
   }, [page]);
 
   return (
-    <div className="container-page space-y-6">
+    <div className="container-page page-grid">
+      <div className="page-aside">
       <PageTitle title="Números reportados pela comunidade">Números reportados pela comunidade</PageTitle>
       <Notice tone="info" title="Como ler esta lista">
         <p>
@@ -44,7 +45,16 @@ export function CommunityPage() {
           Para ver os detalhes de um número que ligou para você, <Link to="/" className="link">faça uma consulta</Link>.
         </p>
       </Notice>
+      <p className="text-base">
+        Algum número está aqui por engano?{' '}
+        <Link to="/contestar" className="link">
+          Peça uma correção
+        </Link>
+        .
+      </p>
+      </div>
 
+      <div className="page-main">
       <ErrorSummary message={error} />
       {!data && !error && <Spinner label="Carregando relatos…" />}
 
@@ -92,14 +102,7 @@ export function CommunityPage() {
           </button>
         </nav>
       )}
-
-      <p className="text-base">
-        Algum número está aqui por engano?{' '}
-        <Link to="/contestar" className="link">
-          Peça uma correção
-        </Link>
-        .
-      </p>
+      </div>
     </div>
   );
 }

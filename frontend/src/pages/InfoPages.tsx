@@ -4,12 +4,17 @@ import { AI_DISCLAIMER } from '../../../shared/constants';
 
 export function AboutPage() {
   return (
-    <div className="container-page space-y-6 text-base">
+    <div className="container-page page-grid text-base">
+      <div className="page-aside">
       <PageTitle title="Sobre e limites do serviço">Sobre o VerificaContato</PageTitle>
-      <p>
+      <p className="text-lg text-fg-muted">
         O VerificaContato é uma plataforma gratuita de prevenção contra golpes telefônicos. Ela ajuda você a saber se um número
         está publicado como contato oficial de uma instituição e se outras pessoas relataram tentativas de golpe com ele.
       </p>
+      <SpoofingNotice />
+      </div>
+      <div className="page-main">
+      <section className="card space-y-3">
       <h2 className="text-xl font-bold text-fg">De onde vêm as informações</h2>
       <ul className="ml-6 list-disc space-y-2">
         <li>
@@ -24,14 +29,16 @@ export function AboutPage() {
           <strong>Alertas analisados:</strong> casos revisados por um moderador, com justificativa e data.
         </li>
       </ul>
+      </section>
+      <section className="card space-y-3">
       <h2 className="text-xl font-bold text-fg">Limites importantes</h2>
-      <SpoofingNotice />
       <ul className="ml-6 list-disc space-y-2">
         <li>A lista de contatos oficiais não é completa. Um número não encontrado não é, necessariamente, golpe.</li>
         <li>Instituições podem mudar seus números. Sempre confira no site ou aplicativo oficial.</li>
         <li>{AI_DISCLAIMER}</li>
         <li>O VerificaContato não tem ligação com bancos, empresas ou órgãos públicos citados.</li>
       </ul>
+      </section>
       <p>
         Encontrou um erro?{' '}
         <Link to="/contestar" className="link">
@@ -39,17 +46,20 @@ export function AboutPage() {
         </Link>
         . O código do projeto é aberto e está no GitHub.
       </p>
+      </div>
     </div>
   );
 }
 
 export function PrivacyPage() {
   return (
-    <div className="container-page space-y-6 text-base">
+    <div className="container-page page-grid text-base">
+      <div className="page-aside">
       <PageTitle title="Política de privacidade">Política de privacidade</PageTitle>
-      <p>
+      <p className="text-lg text-fg-muted">
         Seguimos a Lei Geral de Proteção de Dados (LGPD — Lei 13.709/2018) e o princípio de coletar o mínimo possível.
       </p>
+      <section className="card space-y-3">
       <h2 className="text-xl font-bold text-fg">O que NÃO coletamos</h2>
       <ul className="ml-6 list-disc space-y-2">
         <li>Não pedimos CPF, endereço, senhas, dados bancários ou documentos.</li>
@@ -59,6 +69,10 @@ export function PrivacyPage() {
         </li>
         <li>Não usamos cookies de propaganda nem rastreadores.</li>
       </ul>
+      </section>
+      </div>
+      <div className="page-main">
+      <section className="card space-y-3">
       <h2 className="text-xl font-bold text-fg">O que guardamos e por quê</h2>
       <ul className="ml-6 list-disc space-y-2">
         <li>
@@ -79,6 +93,8 @@ export function PrivacyPage() {
           <strong>Pedidos de correção:</strong> o número, sua mensagem e, se você quiser, um e-mail para resposta.
         </li>
       </ul>
+      </section>
+      <section className="card space-y-3">
       <h2 className="text-xl font-bold text-fg">Seus direitos</h2>
       <p>
         Você pode pedir correção ou remoção de informações sobre um número pela página{' '}
@@ -87,12 +103,16 @@ export function PrivacyPage() {
         </Link>
         . Toda decisão da moderação fica registrada com justificativa.
       </p>
+      </section>
+      <section className="card space-y-3">
       <h2 className="text-xl font-bold text-fg">Retenção</h2>
       <ul className="ml-6 list-disc space-y-2">
         <li>Hash do IP: até 30 dias.</li>
         <li>Respostas em cache do assistente: até 7 dias.</li>
         <li>Denúncias: enquanto forem úteis para prevenção; podem ser arquivadas ou removidas pela moderação ou a pedido.</li>
       </ul>
+      </section>
+      </div>
     </div>
   );
 }

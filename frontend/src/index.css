@@ -165,7 +165,12 @@ html[data-tema="claro"] body::after {
 @utility hint { @apply mb-2 block text-sm text-fg-muted; }
 @utility card { @apply rounded-xl border border-line bg-surface p-5 sm:p-7; }
 @utility link { @apply font-semibold text-brand-400 underline underline-offset-4 hover:text-brand-300; }
-@utility container-page { @apply mx-auto w-full max-w-3xl px-4 sm:px-6; }
+/* Mesma largura da página inicial em todas as páginas. */
+@utility container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 xl:px-8; }
+/* Duas colunas no computador: título e explicação à esquerda, conteúdo à direita (como a página inicial). */
+@utility page-grid { @apply grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-x-14 xl:gap-x-20; }
+@utility page-aside { @apply space-y-6 lg:sticky lg:top-28 lg:self-start lg:pt-2; }
+@utility page-main { @apply min-w-0 space-y-6; }
 @utility container-wide { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
 
 /* Com texto aumentado, o menu em linha não cabe: usa o botão "Menu" em qualquer tela. */

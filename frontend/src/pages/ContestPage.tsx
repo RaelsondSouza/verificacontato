@@ -38,12 +38,15 @@ export function ContestPage() {
   }
 
   return (
-    <div className="container-page space-y-6">
+    <div className="container-page page-grid">
+      <div className="page-aside">
       <PageTitle title="Pedir correção ou contestar">Pedir correção ou contestar</PageTitle>
       <p className="text-lg text-fg-muted">
         Acha que um número foi relatado por engano, ou que uma informação oficial está errada? Explique aqui. A moderação vai
         analisar e registrar a decisão.
       </p>
+      </div>
+      <div className="page-main">
       {protocol ? (
         <Notice tone="ok" title="Pedido recebido" role="status">
           {protocol !== 'registrado' && (
@@ -84,6 +87,7 @@ export function ContestPage() {
           </button>
         </form>
       )}
+      </div>
     </div>
   );
 }

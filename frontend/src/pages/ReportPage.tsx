@@ -71,8 +71,19 @@ export function ReportPage() {
 
   if (protocol) {
     return (
-      <div className="container-page space-y-6">
+      <div className="container-page page-grid">
+        <div className="page-aside">
         <PageTitle title="Denúncia enviada">Denúncia enviada</PageTitle>
+        <div className="flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+          <Link to="/" className="btn-primary">
+            Voltar para a consulta
+          </Link>
+          <Link to="/protecao" className="btn-secondary">
+            Como se proteger de golpes
+          </Link>
+        </div>
+        </div>
+        <div className="page-main">
         <div ref={successRef} tabIndex={-1} className="outline-none">
           <Notice tone="ok" icon={CheckCircle2} title="Obrigado! Seu relato foi recebido." role="status">
             {protocol !== 'registrado' && (
@@ -92,20 +103,14 @@ export function ReportPage() {
             caso de Pix, peça ao banco o MED (Mecanismo Especial de Devolução).
           </p>
         </Notice>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Link to="/" className="btn-primary">
-            Voltar para a consulta
-          </Link>
-          <Link to="/protecao" className="btn-secondary">
-            Como se proteger de golpes
-          </Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="container-page space-y-6">
+    <div className="container-page page-grid">
+      <div className="page-aside">
       <PageTitle title="Denunciar número suspeito">Denunciar número suspeito</PageTitle>
       <p className="text-lg text-fg-muted">
         Conte qual número tentou aplicar um golpe. Seu relato ajuda outras pessoas. Não é preciso se cadastrar.
@@ -115,8 +120,9 @@ export function ReportPage() {
           <strong>Não escreva</strong> seu CPF, endereço, senhas, dados do banco ou documentos. Nós nunca pedimos essas informações.
         </p>
       </Notice>
+      </div>
 
-      <form onSubmit={onSubmit} noValidate className="card space-y-6">
+      <form onSubmit={onSubmit} noValidate className="card min-w-0 space-y-6">
         <PhoneField name="telefone" label="Número que entrou em contato" hint="Com DDD." value={phone} onChange={setPhone} error={errors.phone} />
         <PhoneField
           name="confirmacao"

@@ -90,6 +90,7 @@ export function ProtectionPage() {
         fictícios.
       </p>
 
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start">
       <section aria-labelledby="emergencia" className="card space-y-4 border-4 border-risk-400 bg-risk-50">
         <h2 id="emergencia" className="scroll-mt-28 outline-none text-2xl font-bold text-risk-300">
           Recebi uma ligação suspeita. O que devo fazer?
@@ -101,7 +102,7 @@ export function ProtectionPage() {
         <h2 id="indice" className="mb-3 text-xl font-bold">
           Escolha um assunto
         </h2>
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           {TOPICS.map((t) => (
             <li key={t.id}>
               <a href={`#${t.id}`} className="link text-base">
@@ -111,7 +112,9 @@ export function ProtectionPage() {
           ))}
         </ul>
       </nav>
+      </div>
 
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
       {TOPICS.map((t) => (
         <section key={t.id} id={t.id} aria-labelledby={`${t.id}-t`} className="card scroll-mt-28 space-y-3">
           <h2 id={`${t.id}-t`} className="text-xl font-bold text-fg">
@@ -131,6 +134,7 @@ export function ProtectionPage() {
           </p>
         </section>
       ))}
+      </div>
 
       <section className="card space-y-3 bg-brand-50">
         <h2 className="text-xl font-bold text-fg">Se você já caiu em um golpe</h2>

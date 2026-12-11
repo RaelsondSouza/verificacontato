@@ -62,7 +62,8 @@ export function AssistantPage() {
   }
 
   return (
-    <div className="container-page space-y-6">
+    <div className="container-page page-grid">
+      <div className="page-aside">
       <PageTitle title="Ajuda VerificaContato">Ajuda VerificaContato</PageTitle>
       <p className="text-lg text-fg-muted">
         Recebeu uma ligação ou mensagem estranha? Escreva o que aconteceu e receba orientações em linguagem simples.
@@ -70,7 +71,10 @@ export function AssistantPage() {
       <Notice tone="warn" title="Nunca escreva aqui">
         <p>Senhas, códigos recebidos por SMS, CPF, número de cartão ou dados do banco. O assistente nunca vai pedir isso.</p>
       </Notice>
+      <p className="text-base text-fg-muted">{AI_DISCLAIMER}</p>
+      </div>
 
+      <div className="page-main">
       {messages.length === 0 && (
         <section aria-labelledby="exemplos" className="space-y-3">
           <h2 id="exemplos" className="text-xl font-bold">
@@ -157,8 +161,7 @@ export function AssistantPage() {
           )}
         </div>
       </form>
-
-      <p className="text-base text-fg-muted">{AI_DISCLAIMER}</p>
+      </div>
     </div>
   );
 }
