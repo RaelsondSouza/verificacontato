@@ -9,6 +9,7 @@ import { ReportPage } from '../../frontend/src/pages/ReportPage';
 import { ProtectionPage } from '../../frontend/src/pages/ProtectionPage';
 import { AssistantPage } from '../../frontend/src/pages/AssistantPage';
 import { LookupResultView } from '../../frontend/src/components/LookupResultView';
+import { SourceMonitorSection } from '../../frontend/src/pages/admin/SourceMonitorSection';
 import type { LookupResult } from '../../frontend/src/lib/api';
 
 async function expectNoAxeViolations(container: HTMLElement) {
@@ -250,5 +251,69 @@ describe('Cabeçalho: tema claro e escuro', () => {
     await user.click(screen.getByRole('button', { name: 'Mudar para o tema escuro' }));
     expect(html.dataset.tema).toBe('escuro');
     await expectNoAxeViolations(container);
+  });
+});
+
+describe('Painel: verificação diária das fontes', () => {
+  it('mostra a situação das páginas e permite aprovar uma sugestão nova', async () => {
+    const calls: Array<{ url: string; body: unknown }> = [];
+    let approved = false;
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null });
+      if (url.endsWith('/api/admin/source-checks')) {
+        return new Response(
+          JSON.stringify({
+            ultimaExecucaoAgendada: '2026-12-15T09:23:00Z',
+            fontes: [
+              { instituicao: 'Banco Inter', fonte: 'https://www.inter.co/canais-de-atendimento/', status: 'ok', httpStatus: 200, encontrados: 5, novos: 1, sumiram: 0, iaUtilizada: true, mensagem: null, tipo: 'agendada', verificadaEm: '2026-12-15T09:23:00Z' },
+              { instituicao: 'Itaú Unibanco', fonte: 'https://www.itau.com.br/atendimento-itau/para-voce/telefones', status: 'bloqueado', httpStatus: 403, encontrados: 0, novos: 0, sumiram: 0, iaUtilizada: false, mensagem: 'O site bloqueia leitura automática. Confira esta fonte manualmente.', tipo: 'agendada', verificadaEm: '2026-12-15T09:23:00Z' },
+            ],
+          }),
+        );
+      }
+      if (url.includes('/api/admin/phone-suggestions?status=pendente')) {
+        return new Response(
+          JSON.stringify(
+            approved
+              ? []
+              : [{ id: 7, instituicaoId: 7, instituicao: 'Banco Inter', tipo: 'novo', telefone: '(31) 3003-4070', digitos: '3130034070', tipoContato: 'Capitais e regiões metropolitanas', descricao: '', fonte: 'https://www.inter.co/canais-de-atendimento/', iaUtilizada: true, status: 'pendente', observacao: null, criadaEm: '2026-12-15T09:23:00Z', revisadaEm: null }],
+          ),
+        );
+      }
+      if (url.endsWith('/api/admin/phone-suggestions/7/approve')) {
+        approved = true;
+        return new Response(JSON.stringify({ ok: true }));
+      }
+      return new Response(JSON.stringify({}), { status: 500 });
+    });
+    const user = userEvent.setup();
+    const { container } = wrap(<SourceMonitorSection me={{ id: 1, email: 'a@b.c', papel: 'admin' }} />);
+
+    expect(await screen.findByText('(31) 3003-4070')).toBeInTheDocument();
+    expect(screen.getByText('Novo na página oficial')).toBeInTheDocument();
+    expect(screen.getByText(/sugeridos pela IA/)).toBeInTheDocument();
+    expect(screen.getByText('Bloqueada pelo site')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Rejeitar/ })).toBeDisabled(); // exige motivo
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: /Aprovar como contato oficial/ }));
+    expect(await screen.findByText(/agora consta como contato oficial de Banco Inter/)).toBeInTheDocument();
+    expect(calls.find((c) => c.url.endsWith('/7/approve'))?.body).toEqual({ tipoContato: 'Capitais e regiões metropolitanas' });
+    expect(await screen.findByText(/Nenhuma sugestão pendente/)).toBeInTheDocument();
+  });
+
+  it('moderador vê as sugestões, mas não aprova nem dispara a verificação', async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.endsWith('/api/admin/source-checks')) return new Response(JSON.stringify({ ultimaExecucaoAgendada: null, fontes: [] }));
+      if (url.includes('/api/admin/phone-suggestions')) {
+        return new Response(JSON.stringify([{ id: 8, instituicaoId: 1, instituicao: 'Banco do Brasil', tipo: 'sumiu', telefone: '4004-0001', digitos: '40040001', tipoContato: 'Capitais', descricao: '', fonte: 'https://www.bb.com.br/x', iaUtilizada: false, status: 'pendente', observacao: null, criadaEm: '2026-12-15T09:23:00Z', revisadaEm: null }]));
+      }
+      return new Response(JSON.stringify({}), { status: 500 });
+    });
+    wrap(<SourceMonitorSection me={{ id: 2, email: 'm@b.c', papel: 'moderator' }} />);
+    expect(await screen.findByText('Não aparece mais na página')).toBeInTheDocument();
+    expect(screen.getByText(/Apenas administradores/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Verificar agora/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/ainda não rodou/)).toBeInTheDocument();
   });
 });

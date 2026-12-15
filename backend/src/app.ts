@@ -10,6 +10,7 @@ import { rateLimit } from './middleware/rateLimit.js';
 import { publicRouter } from './routes/public.js';
 import { adminRouter } from './routes/admin.js';
 import { audit } from './services/audit.js';
+import { runSourceCheck } from './services/sourceMonitor.js';
 
 /**
  * Cria o primeiro administrador a partir de variáveis de ambiente, somente se ainda
@@ -44,6 +45,7 @@ export async function cleanup() {
   await db.query("DELETE FROM rate_limits WHERE window_start < now() - interval '2 days'");
   await db.query('DELETE FROM ai_cache WHERE expires_at < now()');
   await db.query("DELETE FROM ai_usage WHERE day < CURRENT_DATE - 90");
+  await db.query("DELETE FROM source_checks WHERE checked_at < now() - interval '90 days'");
 }
 
 export function createApp() {
@@ -119,6 +121,23 @@ export function createApp() {
     async (_req, res) => {
       await cleanup();
       res.json({ ok: true });
+    },
+  );
+
+  // Verificação diária das fontes oficiais (Vercel Cron). Só cria sugestões para revisão no painel.
+  // A própria função ignora chamadas repetidas em menos de 20 horas.
+  app.get(
+    '/api/cron/sources',
+    (req, _res, next) => {
+      if (config.cronSecret && req.get('authorization') !== `Bearer ${config.cronSecret}`) {
+        return next(new HttpError(401, 'Não autorizado.', 'nao_autorizado'));
+      }
+      next();
+    },
+    rateLimit('cron-sources', 2, 3600),
+    async (_req, res) => {
+      const summary = await runSourceCheck('agendada');
+      res.json({ ok: true, executada: summary.executada, fontes: summary.fontes.length, sugestoesCriadas: summary.sugestoesCriadas });
     },
   );
 

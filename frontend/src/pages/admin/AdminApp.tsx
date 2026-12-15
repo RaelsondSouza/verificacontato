@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { BarChart3, Building2, FileWarning, History, LogOut, MessageSquareWarning, ShieldAlert } from 'lucide-react';
+import { BarChart3, Building2, FileWarning, History, LogOut, MessageSquareWarning, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Logo } from '../../components/Logo';
 import { ErrorSummary, PageTitle, Spinner } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
 import { AlertsSection, AuditSection, ContestationsSection, OfficialSection, ReportsSection } from './AdminSections';
+import { SourceMonitorSection } from './SourceMonitorSection';
 
 export interface Me {
   id: number;
@@ -61,6 +62,7 @@ export default function AdminApp() {
               { to: '/admin/denuncias', label: 'Denúncias', icon: FileWarning },
               { to: '/admin/alertas', label: 'Alertas', icon: ShieldAlert },
               { to: '/admin/fontes', label: 'Instituições e telefones', icon: Building2 },
+              { to: '/admin/verificacao', label: 'Verificação diária', icon: RefreshCw },
               { to: '/admin/contestacoes', label: 'Contestações', icon: MessageSquareWarning },
               { to: '/admin/historico', label: 'Histórico', icon: History },
             ].map(({ to, label, icon: Icon, end }) => (
@@ -88,6 +90,7 @@ export default function AdminApp() {
           <Route path="denuncias" element={<ReportsSection meta={meta} />} />
           <Route path="alertas" element={<AlertsSection />} />
           <Route path="fontes" element={<OfficialSection meta={meta} me={me} />} />
+          <Route path="verificacao" element={<SourceMonitorSection me={me} />} />
           <Route path="contestacoes" element={<ContestationsSection meta={meta} />} />
           <Route path="historico" element={<AuditSection />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
@@ -170,6 +173,7 @@ interface Stats {
   contestacoes_abertas: number;
   relatos_total: number;
   usoIaHoje: number;
+  sugestoes_pendentes: number;
 }
 
 function Dashboard({ meta }: { meta: Meta }) {
@@ -188,6 +192,7 @@ function Dashboard({ meta }: { meta: Meta }) {
     { label: 'Telefones oficiais verificados', value: stats.telefones_oficiais },
     { label: 'Instituições', value: stats.instituicoes },
     { label: 'Chamadas à IA hoje', value: stats.usoIaHoje },
+    { label: 'Sugestões de telefones pendentes', value: stats.sugestoes_pendentes ?? 0, to: '/admin/verificacao' },
   ];
   return (
     <div className="space-y-6">
@@ -201,7 +206,13 @@ function Dashboard({ meta }: { meta: Meta }) {
         {tiles.map((t) => (
           <li key={t.label} className="card p-4">
             <p className="text-2xl font-bold text-fg">{t.value}</p>
-            <p className="text-fg-muted">{t.label}</p>
+            {'to' in t && t.to ? (
+              <Link to={t.to} className="link">
+                {t.label}
+              </Link>
+            ) : (
+              <p className="text-fg-muted">{t.label}</p>
+            )}
           </li>
         ))}
       </ul>

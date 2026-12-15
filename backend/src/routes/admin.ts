@@ -7,6 +7,7 @@ import { cleanText, redactSensitive } from '../lib/security.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import { clearSession, issueSession, requireAdmin, requireRole } from '../middleware/auth.js';
 import { audit } from '../services/audit.js';
+import { extractLiteralPhones, runSourceCheck } from '../services/sourceMonitor.js';
 import { AiUnavailableError, aiConfigured, generate, parseJsonLoose } from '../services/gemini.js';
 import { PHONE_ERROR_MESSAGES, formatDigits, kindOf, onlyDigits, parsePhone } from '../../../shared/phone.js';
 import {
@@ -93,7 +94,8 @@ adminRouter.get('/stats', async (_req, res) => {
         (SELECT count(*)::int FROM official_phones WHERE verification_status = 'verificado') AS telefones_oficiais,
         (SELECT count(*)::int FROM phone_alerts WHERE status = 'ativo') AS alertas_ativos,
         (SELECT count(*)::int FROM contestations WHERE status IN ('recebida','em_analise')) AS contestacoes_abertas,
-        (SELECT count(*)::int FROM reports) AS relatos_total`),
+        (SELECT count(*)::int FROM reports) AS relatos_total,
+        (SELECT count(*)::int FROM phone_suggestions WHERE status = 'pendente') AS sugestoes_pendentes`),
     db.query('SELECT calls FROM ai_usage WHERE day = CURRENT_DATE'),
   ]);
   res.json({
@@ -629,11 +631,159 @@ Regras: inclua apenas números que aparecem LITERALMENTE no texto. Nunca complet
   });
 });
 
-/** Extração determinística (sem IA) de padrões de telefone brasileiros em um texto. */
-export function extractLiteralPhones(text: string): string[] {
-  const re = /(?:\+?55\s?)?(?:\(?0?\d{2}\)?\s?)?\d{4,5}[\s.-]?\d{4}|0[3589]00[\s.-]?\d{3}[\s.-]?\d{3,4}|[34]00\d[\s.-]?\d{4}/g;
-  return text.match(re) ?? [];
-}
+// A extração literal fica no serviço de verificação de fontes (reaproveitada aqui).
+export { extractLiteralPhones };
+
+// ------------------------------------------------------------------ Verificação diária das fontes oficiais
+/**
+ * Um robô relê diariamente as páginas oficiais cadastradas e cria sugestões ("novo" ou "sumiu").
+ * Nada muda na base sem a aprovação de um administrador; cada decisão fica no histórico.
+ */
+adminRouter.get('/source-checks', async (_req, res) => {
+  const db = await getDb();
+  const latest = await db.query(
+    `SELECT DISTINCT ON (sc.source_url, sc.institution_id)
+            sc.source_url, sc.status, sc.http_status, jsonb_array_length(sc.phones_found) AS encontrados,
+            sc.new_count, sc.missing_count, sc.ai_used, sc.message, sc.run_type, sc.checked_at, i.name AS instituicao
+       FROM source_checks sc JOIN institutions i ON i.id = sc.institution_id
+      ORDER BY sc.source_url, sc.institution_id, sc.checked_at DESC`,
+  );
+  const last = await db.query("SELECT max(checked_at) AS em FROM source_checks WHERE run_type = 'agendada'");
+  res.json({
+    ultimaExecucaoAgendada: last[0]?.em ?? null,
+    fontes: latest
+      .map((r: any) => ({
+        instituicao: r.instituicao,
+        fonte: r.source_url,
+        status: r.status,
+        httpStatus: r.http_status,
+        encontrados: Number(r.encontrados ?? 0),
+        novos: r.new_count,
+        sumiram: r.missing_count,
+        iaUtilizada: r.ai_used,
+        mensagem: r.message,
+        tipo: r.run_type,
+        verificadaEm: r.checked_at,
+      }))
+      .sort((a: any, b: any) => a.instituicao.localeCompare(b.instituicao, 'pt-BR')),
+  });
+});
+
+adminRouter.post('/source-checks/run', requireRole('admin'), rateLimit('admin-source-run', 3, 3600), async (req, res) => {
+  const summary = await runSourceCheck('manual', req.admin!.id);
+  res.json(summary);
+});
+
+adminRouter.get('/phone-suggestions', async (req, res) => {
+  const status = typeof req.query.status === 'string' && ['pendente', 'aprovada', 'rejeitada'].includes(req.query.status) ? req.query.status : 'pendente';
+  const db = await getDb();
+  const rows = await db.query(
+    `SELECT ps.*, i.name AS instituicao, op.contact_type AS tipo_atual
+       FROM phone_suggestions ps
+       JOIN institutions i ON i.id = ps.institution_id
+       LEFT JOIN official_phones op ON op.id = ps.official_phone_id
+      WHERE ps.status = $1
+      ORDER BY ps.created_at DESC, ps.id DESC LIMIT 200`,
+    [status],
+  );
+  res.json(
+    rows.map((r: any) => ({
+      id: r.id,
+      instituicaoId: r.institution_id,
+      instituicao: r.instituicao,
+      tipo: r.kind,
+      telefone: formatDigits(r.phone_number, kindOf(r.phone_number) ?? 'fixo'),
+      digitos: r.phone_number,
+      tipoContato: r.contact_type ?? r.tipo_atual ?? '',
+      descricao: r.description ?? '',
+      fonte: r.source_url,
+      iaUtilizada: r.ai_used,
+      status: r.status,
+      observacao: r.review_note,
+      criadaEm: r.created_at,
+      revisadaEm: r.reviewed_at,
+    })),
+  );
+});
+
+const approveSuggestionSchema = z.object({
+  tipoContato: z.string().trim().max(120).optional(),
+  descricao: z.string().trim().max(300).optional(),
+});
+
+adminRouter.post('/phone-suggestions/:id/approve', requireRole('admin'), async (req, res) => {
+  const body = parseBody(approveSuggestionSchema, req.body ?? {});
+  const id = Number(req.params.id);
+  const db = await getDb();
+  await db.transaction(async (tx) => {
+    const s = (await tx.query("SELECT * FROM phone_suggestions WHERE id = $1 AND status = 'pendente'", [id]))[0];
+    if (!s) throw new HttpError(404, 'Sugestão não encontrada ou já revisada.', 'nao_encontrado');
+    if (s.kind === 'novo') {
+      const tipo = body.tipoContato || s.contact_type;
+      if (!tipo) throw new HttpError(400, 'Informe o tipo de contato (ex.: SAC, Ouvidoria) antes de aprovar.', 'validacao');
+      const row = (
+        await tx.query(
+          `INSERT INTO official_phones (institution_id, phone_number, contact_type, description, source_url, source_checked_at,
+                                        verification_status, validated_by)
+           VALUES ($1, $2, $3, $4, $5, CURRENT_DATE, 'verificado', $6)
+           ON CONFLICT (institution_id, phone_number, contact_type) DO NOTHING RETURNING id`,
+          [s.institution_id, s.phone_number, tipo, (body.descricao ?? s.description) || null, s.source_url, req.admin!.email],
+        )
+      )[0];
+      if (!row) throw new HttpError(409, 'Este número já está cadastrado para a instituição com esse tipo de contato.', 'duplicado');
+      await audit(tx, req.admin!.id, 'aprovar_sugestao_telefone', 'official_phone', row.id, {
+        sugestao: id,
+        tipo: 'novo',
+        telefone: s.phone_number,
+        fonte: s.source_url,
+      });
+    } else {
+      // "Sumiu": o número deixa de aparecer como oficial nas consultas (fica no histórico como desatualizado).
+      if (s.official_phone_id) {
+        await tx.query(
+          "UPDATE official_phones SET verification_status = 'desatualizado', validated_by = $1, updated_at = now() WHERE id = $2",
+          [req.admin!.email, s.official_phone_id],
+        );
+      }
+      await audit(tx, req.admin!.id, 'aprovar_sugestao_telefone', 'official_phone', s.official_phone_id, {
+        sugestao: id,
+        tipo: 'sumiu',
+        telefone: s.phone_number,
+        fonte: s.source_url,
+      });
+    }
+    await tx.query(
+      "UPDATE phone_suggestions SET status = 'aprovada', reviewed_by = $1, reviewed_at = now(), review_note = NULL WHERE id = $2",
+      [req.admin!.id, id],
+    );
+  });
+  res.json({ ok: true });
+});
+
+const rejectSuggestionSchema = z.object({
+  justificativa: z.string().trim().min(3, 'Explique em poucas palavras por que a sugestão foi rejeitada.').max(500),
+});
+
+adminRouter.post('/phone-suggestions/:id/reject', requireRole('admin'), async (req, res) => {
+  const body = parseBody(rejectSuggestionSchema, req.body ?? {});
+  const id = Number(req.params.id);
+  const db = await getDb();
+  await db.transaction(async (tx) => {
+    const rows = await tx.query(
+      `UPDATE phone_suggestions SET status = 'rejeitada', reviewed_by = $1, reviewed_at = now(), review_note = $2
+        WHERE id = $3 AND status = 'pendente' RETURNING phone_number, kind, source_url`,
+      [req.admin!.id, cleanText(body.justificativa, 500), id],
+    );
+    if (!rows[0]) throw new HttpError(404, 'Sugestão não encontrada ou já revisada.', 'nao_encontrado');
+    await audit(tx, req.admin!.id, 'rejeitar_sugestao_telefone', 'phone_suggestion', id, {
+      tipo: rows[0].kind,
+      telefone: rows[0].phone_number,
+      fonte: rows[0].source_url,
+      justificativa: cleanText(body.justificativa, 500),
+    });
+  });
+  res.json({ ok: true });
+});
 
 // ------------------------------------------------------------------ Contestações
 adminRouter.get('/contestations', async (_req, res) => {

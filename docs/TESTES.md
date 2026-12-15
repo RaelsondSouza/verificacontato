@@ -83,3 +83,13 @@ Executados em 10/12/2026 após o deploy na Vercel (região gru1) com banco Neon:
   limpeza (`/api/cron/cleanup`): implementados, sem teste automatizado próprio.
 - Leitores de tela reais (NVDA, TalkBack, VoiceOver): só a verificação
   automatizada de rótulos e papéis ARIA.
+
+## Verificação diária das fontes (15/12/2026)
+
+- **Automáticos:** `tests/backend/sourceMonitor.test.ts` (7 testes: robots.txt, leitura de atributos sem pegar códigos
+  internos/URLs, sugestões "novo" e "sumiu", IA não consegue acrescentar números, intervalo mínimo de 20 h, aprovação só por
+  administrador, número aprovado aparece na consulta, "sumiu" rejeitado não volta, auditoria) e 2 testes da tela do painel em
+  `tests/frontend/ui.test.tsx`.
+- **Execução real (local, contra os sites):** 5 de 8 páginas lidas (BB, CAIXA ×2, Inter, Nubank); Itaú, Santander e
+  Bradesco responderam 403 (bloqueio a robôs). Nenhum falso "sumiu" após tratar atributos de componentes (BB). Sugestões
+  reais geradas: 1 Inter (3003 4070) e 6 CAIXA (2 de atendimento no exterior e 4 de empresas de cobrança listadas pela CAIXA).

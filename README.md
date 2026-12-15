@@ -41,6 +41,7 @@ pouca familiaridade com tecnologia consigam usá-lo sozinhas.
 | **Números reportados** | Lista pública com número parcialmente mascarado, quantidade, categorias, período e status de moderação. |
 | **Ajuda VerificaContato** | Assistente com Google Gemini, linguagem simples, regras de segurança no *prompt*, remoção de dados pessoais antes do envio, bloqueio de números não oficiais na resposta, cache, limites e **respostas padrão sem IA** quando a API não está disponível. |
 | **Como se proteger** | Página com os golpes mais comuns, exemplos fictícios e a seção de emergência "Recebi uma ligação suspeita. O que devo fazer?". |
+| **Verificação diária das fontes** | Todo dia (~6h, horário de Brasília) um robô relê as páginas oficiais cadastradas, respeitando `robots.txt` e bloqueios dos sites, e cria **sugestões** de número novo ou de número que sumiu da página. A IA só dá nome ao tipo de contato; **nada é publicado sem aprovação** no painel (tela "Verificação diária"). Números que continuam na página têm a data de verificação renovada. |
 | **Painel administrativo** | Login (bcrypt + sessão em cookie `HttpOnly`/`SameSite=Strict`), indicadores, filtros de denúncias, análise individual, sugestão por IA, alertas, cadastro de instituições e telefones (com regra de domínio da fonte), assistente de fontes com IA, contestações e histórico (auditoria). |
 | **Acessibilidade** | Fonte Atkinson Hyperlegible em 20 px, botão "Texto maior", alvos ≥ 56 px, contraste AA, foco visível, link "Pular para o conteúdo", rótulos e `aria-*`, mensagens de erro em texto, foco no primeiro erro, `prefers-reduced-motion`. |
 
@@ -140,7 +141,7 @@ Acesse `/admin`.
 | `GEMINI_MODEL` | Não | Modelo Gemini (padrão `gemini-3.5-flash-lite`). |
 | `AI_DAILY_LIMIT` | Não | Limite global de chamadas à IA por dia (padrão 300). |
 | `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` | Primeiro acesso | Cria o 1º administrador se não houver nenhum. Remova depois. |
-| `CRON_SECRET` | Recomendado | Protege `/api/cron/cleanup` (limpeza diária LGPD). Sem ele, a rota é limitada a 2 execuções/hora. |
+| `CRON_SECRET` | Recomendado | Protege `/api/cron/cleanup` (limpeza diária LGPD) e `/api/cron/sources` (verificação das fontes). Sem ele, as rotas são limitadas a 2 chamadas/hora e a verificação agendada roda no máximo uma vez a cada 20 h. |
 | `IP_HASH_SALT` | Não | Sal do HMAC de IP (derivado de `SESSION_SECRET` se vazio). |
 | `ALLOWED_ORIGINS` | Não | Origens externas autorizadas (CORS). Normalmente vazio. |
 
@@ -158,6 +159,8 @@ Onde a IA é usada:
 - **Análise de denúncias** no painel (categoria sugerida, spam, dados pessoais, padrões semelhantes) – só sugere;
 - **Assistente de fontes** no painel: organiza números de um texto copiado de página oficial. O servidor **descarta**
   qualquer número que não esteja literalmente no texto e nada é salvo sem confirmação humana.
+- **Verificação diária das fontes** (`/api/cron/sources`, Vercel Cron às 09:23 UTC): a extração dos números é feita sem IA;
+  a IA só sugere o tipo de contato dos números novos a partir de trechos da página, e só quando há número novo.
 
 Limites da IA: não é autoridade de verificação, não informa números oficiais (respostas têm números fora da base
 verificada substituídos), não transforma denúncias em prova. Economia: cache de 7 dias para perguntas iniciais,
@@ -209,7 +212,9 @@ Resumo (detalhes em [`docs/SEGURANCA_LGPD.md`](docs/SEGURANCA_LGPD.md)):
 - **Spoofing:** um número pode ser falsificado. A presença na base oficial **não comprova** quem está ligando.
 - A base oficial cobre, por enquanto, 7 bancos. Banco Central e INSS estão cadastrados sem telefones (o INSS usa a central
   de 3 dígitos *135*, que não é aceita pela validação atual).
-- Bancos mudam números: a base precisa ser reconferida periodicamente (botão "Reconferido hoje" no painel).
+- Bancos mudam números. A verificação diária confere sozinha as páginas que permitem leitura automática (Banco do Brasil,
+  CAIXA, Inter e Nubank em 15/12/2026). **Itaú, Santander e Bradesco bloqueiam robôs** (HTTP 403) e o sistema não contorna
+  bloqueios: essas fontes aparecem como "Bloqueada pelo site" e precisam ser reconferidas manualmente.
 - O plano gratuito da Vercel é para uso não comercial; o Neon gratuito suspende o banco quando ocioso (primeira consulta
   após inatividade pode levar alguns segundos).
 - O nível gratuito da Gemini tem limites que podem mudar; quando esgotados, o assistente usa respostas padrão.
@@ -217,8 +222,7 @@ Resumo (detalhes em [`docs/SEGURANCA_LGPD.md`](docs/SEGURANCA_LGPD.md)):
 
 ## Roadmap
 
-Aplicativos Android/iOS, integração com canais oficiais das instituições, pesquisa automatizada de fontes (respeitando
-`robots.txt` e termos de uso), histórico de consultas opcional, sistema de reputação, painel de estatísticas público,
+Aplicativos Android/iOS, integração com canais oficiais das instituições, descoberta automática de novas páginas oficiais, histórico de consultas opcional, sistema de reputação, painel de estatísticas público,
 extensão de navegador, compartilhamento de alertas, integração com iniciativas de prevenção, acessibilidade por voz e
 suporte a números curtos de utilidade pública (ex.: 135).
 
