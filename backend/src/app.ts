@@ -137,6 +137,10 @@ export function createApp() {
     rateLimit('cron-sources', 2, 3600),
     async (_req, res) => {
       const summary = await runSourceCheck('agendada');
+      // Resumo sem dados pessoais (só páginas públicas), para acompanhar nos logs da Vercel.
+      for (const f of summary.fontes) {
+        console.log(`[verificacao-fontes] ${f.instituicao} | ${f.status} | na página=${f.encontrados} novos=${f.novos} sumiram=${f.sumiram} | ${f.fonte}`);
+      }
       res.json({ ok: true, executada: summary.executada, fontes: summary.fontes.length, sugestoesCriadas: summary.sugestoesCriadas });
     },
   );
